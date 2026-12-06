@@ -430,7 +430,10 @@ document.getElementById('signupBtn').onclick = async () => {
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { display_name: name } }
+    options: {
+  data: { display_name: name },
+  emailRedirectTo: 'https://novachampions.github.io/HOUSSNI-ONE/frontend/index.html'
+    }
   });
 
   if (error) {
