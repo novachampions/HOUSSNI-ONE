@@ -28,12 +28,51 @@
 <div class="hero-meta"><span>2026</span><span class="rating">★ 9.2</span><span>Action · Thriller</span></div>
 <div class="hero-buttons"><button class="btn btn-gold" data-msg="Le lecteur sera connecté après la configuration du serveur.">▶ &nbsp; Regarder</button><button class="btn btn-glass" data-msg="Connectez-vous pour gérer votre liste.">＋ Ma liste</button></div>
 </div><div class="hero-pagination"><i class="active"></i><i></i><i></i></div></section>
-<section class="quick-cats"><button class="cat active">✦ Pour vous</button><button class="cat">◉ Live TV</button><button class="cat">▣ Films</button><button class="cat">▤ Séries</button><button class="cat">⚽ Sports</button></section>
+<section class="quick-cats">
+<button class="cat active" data-section="homeScreen">✦ Pour vous</button>
+<button class="cat" data-section="liveScreen">◉ Live TV</button>
+<button class="cat" data-section="filmsScreen">▣ Films</button>
+<button class="cat" data-section="seriesScreen">▤ Séries</button>
+<button class="cat" data-section="sportsScreen">⚽ Sports</button>
+</section>
 <section class="section"><div class="section-head"><div><p class="eyebrow">SÉLECTION HOUSSNI ONE</p><h2>Tendances du moment</h2></div></div>
 <div class="poster-row"><article class="poster-card"><div class="poster art-1"></div><b>Last Horizon</b><small>Film · Action</small></article><article class="poster-card"><div class="poster art-2"></div><b>Dark Code</b><small>Série · Suspense</small></article><article class="poster-card"><div class="poster art-3"></div><b>Golden Hour</b><small>Film · Drame</small></article><article class="poster-card"><div class="poster art-4"></div><b>Beyond Earth</b><small>Série · Sci-fi</small></article></div></section>
 <section class="section"><div class="feature-strip"><div class="feature-icon">◉</div><div><b>Vos chaînes préférées</b><small>Actualités, divertissement et plus encore</small></div><span class="gold-arrow">›</span></div></section>
 </section>
 
+  
+<section class="screen" id="liveScreen">
+  <div class="admin-shell">
+    <h1>◉ Live TV</h1>
+    <p>Chaînes en direct</p>
+    <div id="liveChannels"></div>
+  </div>
+</section>
+
+<section class="screen" id="filmsScreen">
+  <div class="admin-shell">
+    <h1>▣ Films</h1>
+    <p>Découvrez les films</p>
+    <div id="filmsList"></div>
+  </div>
+</section>
+
+<section class="screen" id="seriesScreen">
+  <div class="admin-shell">
+    <h1>▤ Séries</h1>
+    <p>Découvrez les séries</p>
+    <div id="seriesList"></div>
+  </div>
+</section>
+
+<section class="screen" id="sportsScreen">
+  <div class="admin-shell">
+    <h1>⚽ Sports</h1>
+    <p>Chaînes sportives</p>
+    <div id="sportsChannels"></div>
+  </div>
+</section>
+  
 <section class="screen" id="authScreen"><div class="auth-wrap"><div class="auth-card">
 <div class="auth-logo">HOUSSNI ONE<span>THE HOME OF ENTERTAINMENT</span></div>
 <div id="loginForm"><h1>Bienvenue</h1><p class="sub">Connectez-vous pour accéder à votre espace.</p>
