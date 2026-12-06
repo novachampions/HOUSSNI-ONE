@@ -99,6 +99,14 @@ document.querySelectorAll('.nav-item[data-screen]').forEach(button => {
   button.onclick = () => show(button.dataset.screen);
 });
 
+document.querySelectorAll('.cat[data-section]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.cat').forEach(cat => cat.classList.remove('active'));
+    button.classList.add('active');
+    show(button.dataset.section);
+  });
+});
+
 document.getElementById('adminNav').onclick = async () => {
   await refreshSession();
 
