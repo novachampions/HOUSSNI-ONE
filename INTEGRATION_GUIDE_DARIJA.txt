@@ -1,0 +1,42 @@
+HOUSSNI ONE V6 — INTEGRATED PACKAGE
+====================================
+This package combines:
+A) V4 backend kit:
+   - Supabase database schema and RLS policies
+   - profile creation trigger and admin role helper
+   - server-config Edge Function
+   - encrypted server credential storage design
+B) V5 frontend work:
+   - HOUSSNI ONE black/gold interface
+   - Supabase sign-up and sign-in wiring
+   - profile role lookup and admin navigation gate
+
+SUPABASE PROJECT
+Project URL: https://odnmjlwsiqaudnkydryc.supabase.co
+The frontend app.js contains the public Publishable key supplied by the project owner.
+This key is intended for browser use. Never add service_role or secret keys to frontend files.
+
+FOLDER MAP
+frontend/                 Website files (open frontend/index.html)
+supabase/schema.sql       Database schema / RLS
+supabase/functions/server-config/index.ts
+                          Secure server-config Edge Function
+.env.example              Names of server-side secrets only
+
+IMPORTANT STATUS
+- Frontend sign-up/sign-in is wired to Supabase JS v2.
+- Admin menu is shown only when the signed-in user's profiles.role is admin.
+- Server configuration Edge Function is included as source code, but is NOT deployed yet.
+- Server settings UI is not yet connected to that Edge Function.
+- No live TV/movie/series playback is implemented.
+- This is not an APK and is not yet a production-ready release.
+- The frontend requires HTTPS or a local web server; opening file:// directly may fail.
+- Supabase Auth URL Configuration must include the final hosted website URL in Site URL and Redirect URLs.
+- Make sure the schema in this package matches the tables already created in the Supabase project before running it again. Do not blindly rerun if the tables/policies exist.
+- The admin profile must exist and have role='admin'. If it does not, verify the correct profile row in SQL Editor before changing anything.
+
+SECURITY
+- Do not commit .env values, service-role key, encryption key, database password, or IPTV/server credentials to GitHub.
+- Set Edge Function secrets in Supabase dashboard, not in frontend.
+- Use only servers and content you are authorized to distribute.
+- Credentials previously shared in chat should be rotated with their provider and must not be reused.
