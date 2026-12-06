@@ -133,12 +133,14 @@ async function loadXtreamList(action, targetId, categoryId = null) {
     return `
       <div class="admin-section">
         ${image ? `
-          <img
-            src="${escapeHTML(image)}"
-            alt="${name}"
-            style="width:100%;height:110px;object-fit:contain;background:#171717;padding:8px;border-radius:12px"
-            loading="lazy"
-          >
+        <img
+  src="${escapeHTML(image)}"
+  alt="${name}"
+  style="width:100%;height:110px;object-fit:contain;background:#171717;padding:8px;border-radius:12px"
+  loading="lazy"
+  referrerpolicy="no-referrer"
+  onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('no-image');"
+>
         ` : ''}
         <b>${name}</b>
       </div>
