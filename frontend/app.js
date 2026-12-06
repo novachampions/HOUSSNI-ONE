@@ -73,6 +73,48 @@ async function xtreamRequest(action, categoryId = null) {
 
   return result;
 }
+
+async function loadXtreamList(action, targetId) {
+  const container = document.getElementById(targetId);
+  if (!container) return;
+
+  container.innerHTML = '<p>Chargement...</p>';
+
+  const data = await xtreamRequest(action);
+
+  if (!data) {
+    container.innerHTML = '<p>Impossible de charger le contenu.</p>';
+    return;
+  }
+
+  if (!Array.isArray(data) || data.length === 0) {
+    container.innerHTML = '<p>Aucun contenu disponible.</p>';
+    return;
+  }
+
+  container.innerHTML = data.map(item => {
+    const name = escapeHTML(
+      item.name || item.stream_name || item.title || 'Sans titre'
+    );
+
+    const image = item.stream_icon || item.cover || item.movie_image || '';
+
+    return `
+      <div class="admin-section">
+        ${image ? `
+          <img
+            src="${escapeHTML(image)}"
+            alt="${name}"
+            style="width:90px;height:120px;object-fit:cover;border-radius:8px"
+            loading="lazy"
+          >
+        ` : ''}
+        <b>${name}</b>
+      </div>
+    `;
+  }).join('');
+}
+
 let currentRole = 'user';
 
 async function refreshSession() {
@@ -129,13 +171,36 @@ document.querySelectorAll('.nav-item[data-screen]').forEach(button => {
   button.onclick = () => show(button.dataset.screen);
 });
 
+
 document.querySelectorAll('.cat[data-section]').forEach(button => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('.cat').forEach(cat => cat.classList.remove('active'));
+  button.addEventListener('click', async () => {
+    document.querySelectorAll('.cat').forEach(cat =>
+      cat.classList.remove('active')
+    );
+
     button.classList.add('active');
-    show(button.dataset.section);
+
+    const section = button.dataset.section;
+    show(section);
+
+    if (section === 'liveScreen') {
+      await loadXtreamList('live', 'liveChannels');
+    }
+
+    if (section === 'filmsScreen') {
+      await loadXtreamList('movies', 'filmsList');
+    }
+
+    if (section === 'seriesScreen') {
+      await loadXtreamList('series', 'seriesList');
+    }
+
+    if (section === 'sportsScreen') {
+      await loadXtreamList('live', 'sportsChannels');
+    }
   });
 });
+
 
 document.getElementById('adminNav').onclick = async () => {
   await refreshSession();
