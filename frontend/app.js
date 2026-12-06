@@ -91,6 +91,12 @@ async function loadXtreamCategories(targetId, type) {
       ${escapeHTML(category.category_name)}
     </button>
   `).join('');
+
+  container.querySelectorAll('[data-category-id]').forEach(button => {
+    button.addEventListener('click', () => {
+      loadXtreamList(type, type === 'live' ? 'liveChannels' : type === 'movies' ? 'filmsList' : 'seriesList', button.dataset.categoryId);
+    });
+  });
 }
 async function loadXtreamList(action, targetId) {
   const container = document.getElementById(targetId);
