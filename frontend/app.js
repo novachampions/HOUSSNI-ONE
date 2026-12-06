@@ -136,7 +136,7 @@ async function loadXtreamList(action, targetId, categoryId = null) {
           <img
             src="${escapeHTML(image)}"
             alt="${name}"
-            style="width:90px;height:120px;object-fit:cover;border-radius:8px"
+            style="width:100%;height:110px;object-fit:contain;background:#171717;padding:8px;border-radius:12px"
             loading="lazy"
           >
         ` : ''}
