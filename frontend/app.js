@@ -98,13 +98,13 @@ async function loadXtreamCategories(targetId, type) {
     });
   });
 }
-async function loadXtreamList(action, targetId) {
+async function loadXtreamList(action, targetId, categoryId = null) {
   const container = document.getElementById(targetId);
   if (!container) return;
 
   container.innerHTML = '<p>Chargement...</p>';
 
-  const data = await xtreamRequest(action);
+  const data = await xtreamRequest(action, categoryId);
 
   if (!data) {
     container.innerHTML = '<p>Impossible de charger le contenu.</p>';
