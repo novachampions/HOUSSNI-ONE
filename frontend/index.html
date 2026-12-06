@@ -52,10 +52,28 @@
 <div class="admin-top"><div><small>HOUSSNI ONE / CONTROL CENTER</small><h1>Administration</h1></div><button class="logout" id="adminBack">← Accueil</button></div>
 <div class="status">MODE DÉMONSTRATION · NON CONNECTÉ</div>
 <div class="stats"><div class="stat"><b>—</b><small>Utilisateurs</small></div><div class="stat"><b>—</b><small>Abonnements actifs</small></div><div class="stat"><b>—</b><small>Serveurs</small></div><div class="stat"><b>—</b><small>État du service</small></div></div>
-<div class="admin-menu"><button data-msg="La gestion des comptes sera activée avec le backend."><strong>♙</strong>Utilisateurs</button><button data-msg="La gestion des abonnements sera activée avec le backend."><strong>◷</strong>Abonnements</button><button data-msg="La configuration des serveurs sera sécurisée côté backend."><strong>⌁</strong>Serveurs</button><button data-msg="Les statistiques seront connectées à la base de données."><strong>▥</strong>Statistiques</button></div>
+<div class="admin-menu"><button id="usersBtn"><strong>♙</strong>Utilisateurs</button><button data-msg="La gestion des abonnements sera activée avec le backend."><strong>◷</strong>Abonnements</button><button data-msg="La configuration des serveurs sera sécurisée côté backend."><strong>⌁</strong>Serveurs</button><button data-msg="Les statistiques seront connectées à la base de données."><strong>▥</strong>Statistiques</button></div>
 <div class="admin-section"><h2>Configuration des serveurs</h2><p>Ajoutez et gérez plusieurs serveurs autorisés. Les adresses et identifiants seront stockés uniquement côté serveur, jamais dans le code de l'application.</p><button class="primary" id="serverInfo">+ Préparer un serveur</button></div>
 <div class="admin-section"><h2>Sécurité</h2><p>Authentification administrateur, rôles, contrôle des accès et journal d'activité seront nécessaires avant l'ouverture de cette interface.</p></div>
 </div></section>
+  <section class="screen" id="usersScreen">
+  <div class="admin-shell">
+    <div class="admin-top">
+      <div>
+        <small>HOUSSNI ONE / USERS</small>
+        <h1>Gestion des utilisateurs</h1>
+      </div>
+      <button id="usersBack">← Admin</button>
+    </div>
+
+    <div class="admin-section">
+      <h2>Liste des comptes</h2>
+      <p id="usersMessage">Chargement des utilisateurs...</p>
+      <div id="usersList"></div>
+      <button class="primary" id="refreshUsers">Actualiser</button>
+    </div>
+  </div>
+  </section>
 </main>
 <nav class="bottom-nav"><button class="nav-item selected" data-screen="homeScreen"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-screen="authScreen"><span>♙</span><small>Compte</small></button><button class="nav-item" id="adminNav"><span>⚙</span><small>Admin</small></button></nav>
 <div class="toast" id="toast"></div>
