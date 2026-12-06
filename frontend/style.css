@@ -63,3 +63,30 @@
 .search-results:empty {
   display: none;
 }
+/* SEARCH RESULTS */
+.search-result-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 13px;
+  background: linear-gradient(145deg,#171d19,#101412);
+  border: 1px solid rgba(216,180,91,.25);
+  border-radius: 12px;
+  color: #f7f5ef;
+}
+
+.search-result-item b {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.search-result-item small {
+  color: #d8b45b;
+  font-size: 10px;
+}
+
+.search-result-item:active {
+  border-color: #d8b45b;
+  background: #24251d;
+}
