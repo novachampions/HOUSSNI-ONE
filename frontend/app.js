@@ -1,59 +1,197 @@
-const toast=document.getElementById('toast');let toastTimer;
-function note(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3500)}
-function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('selected',x.dataset.screen===id));window.scrollTo(0,0)}
-const SUPABASE_URL='https://odnmjlwsiqaudnkydryc.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_vTTAUQOPPvZbFTJM0U8CAg_n5wACTJ-';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null, currentRole='user';
 
-async function refreshSession(){
-  const {data:{session}}=await sb.auth.getSession();
-  currentUser=session?.user||null;
-  currentRole='user';
-  if(currentUser){
-    const {data,error}=await sb.from('profiles').select('role,display_name').eq('id',currentUser.id).single();
-    if(!error && data) currentRole=data.role||'user';
-    document.querySelector('.demo-note').textContent=`Connecté : ${currentUser.email}. Votre compte est protégé par Supabase.`;
-    document.getElementById('adminNav').style.display=currentRole==='admin'?'':'none';
-  } else {
-    document.querySelector('.demo-note').textContent='Authentification sécurisée via Supabase.';
-    document.getElementById('adminNav').style.display='none';
+const toast = document.getElementById('toast');
+let toastTimer;
+
+function note(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+function show(id) {
+  const page = document.getElementById(id);
+  if (!page) {
+    note('Page introuvable : ' + id);
+    return;
+  }
+
+  document.querySelectorAll('.screen').forEach(el =>
+    el.classList.remove('active')
+  );
+
+  page.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle(
+      'selected',
+      el.dataset.screen === id ||
+      (el.id === 'adminNav' && id === 'adminScreen')
+    )
+  );
+
+  window.scrollTo(0, 0);
+}
+
+const SUPABASE_URL = 'https://odnmjlwsiqaudnkydryc.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vTTAUQOPPvZbFTJM0U8CAg_n5wACTJ-';
+
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let currentUser = null;
+let currentRole = 'user';
+
+async function refreshSession() {
+  try {
+    const { data, error } = await sb.auth.getSession();
+    if (error) throw error;
+
+    currentUser = data.session?.user || null;
+    currentRole = 'user';
+
+    const adminNav = document.getElementById('adminNav');
+    const noteEl = document.querySelector('.demo-note');
+
+    if (!currentUser) {
+      if (adminNav) adminNav.style.display = 'none';
+      if (noteEl) noteEl.textContent = 'Authentification sécurisée via Supabase.';
+      return;
+    }
+
+    const { data: profile, error: profileError } = await sb
+      .from('profiles')
+      .select('role, display_name')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    currentRole = String(profile?.role || 'user').toLowerCase();
+
+    if (noteEl) {
+      noteEl.textContent =
+        'Connecté : ' + currentUser.email +
+        ' | Rôle : ' + currentRole;
+    }
+
+    if (adminNav) {
+      adminNav.style.display = currentRole === 'admin' ? '' : 'none';
+    }
+
+  } catch (error) {
+    console.error('Admin error:', error);
+    note('Erreur de lecture du profil : ' + error.message);
   }
 }
-document.getElementById('openLogin').onclick=()=>show('authScreen');
-document.getElementById('homeLink').onclick=e=>{e.preventDefault();show('homeScreen')};
-document.querySelectorAll('.nav-item[data-screen]').forEach(b=>b.onclick=()=>show(b.dataset.screen));
-document.getElementById('adminNav').onclick=async()=>{
+
+document.getElementById('openLogin').onclick = () => show('authScreen');
+
+document.getElementById('homeLink').onclick = event => {
+  event.preventDefault();
+  show('homeScreen');
+};
+
+document.querySelectorAll('.nav-item[data-screen]').forEach(button => {
+  button.onclick = () => show(button.dataset.screen);
+});
+
+document.getElementById('adminNav').onclick = async () => {
   await refreshSession();
-  if(!currentUser){note('Connectez-vous d’abord.');show('authScreen');return}
-  if(currentRole!=='admin'){note('Accès réservé à l’administrateur.');return}
+
+  if (!currentUser) {
+    note('Connectez-vous d’abord.');
+    show('authScreen');
+    return;
+  }
+
+  if (currentRole !== 'admin') {
+    note('Accès réservé à l’administrateur.');
+    return;
+  }
+
   show('adminScreen');
 };
-document.getElementById('adminBack').onclick=()=>show('homeScreen');
-document.getElementById('showSignup').onclick=()=>{document.getElementById('loginForm').style.display='none';document.getElementById('signupForm').style.display='block'};
-document.getElementById('showLogin').onclick=()=>{document.getElementById('signupForm').style.display='none';document.getElementById('loginForm').style.display='block'};
 
-document.getElementById('loginBtn').onclick=async()=>{
-  const email=document.getElementById('loginEmail').value.trim();
-  const password=document.getElementById('loginPass').value;
-  if(!email||!password){note('Entrez votre e-mail et mot de passe.');return}
-  const {error}=await sb.auth.signInWithPassword({email,password});
-  if(error){note(error.message);return}
+document.getElementById('adminBack').onclick = () => show('homeScreen');
+
+document.getElementById('showSignup').onclick = () => {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('signupForm').style.display = 'block';
+};
+
+document.getElementById('showLogin').onclick = () => {
+  document.getElementById('signupForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+};
+
+document.getElementById('loginBtn').onclick = async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  if (!email || !password) {
+    note('Entrez votre e-mail et mot de passe.');
+    return;
+  }
+
+  const { error } = await sb.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    note(error.message);
+    return;
+  }
+
   await refreshSession();
   note('Connexion réussie.');
   show('homeScreen');
 };
-document.getElementById('signupBtn').onclick=async()=>{
-  const name=document.getElementById('signupName').value.trim();
-  const email=document.getElementById('signupEmail').value.trim();
-  const password=document.getElementById('signupPass').value;
-  if(!name||!email||password.length<8){note('Nom, e-mail et mot de passe (8 caractères minimum) requis.');return}
-  const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name}}});
-  if(error){note(error.message);return}
-  if(data.session){await refreshSession();show('homeScreen');note('Compte créé et connecté.')}
-  else note('Compte créé. Vérifiez votre e-mail pour confirmer l’inscription.');
+
+document.getElementById('signupBtn').onclick = async () => {
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPass').value;
+
+  if (!name || !email || password.length < 8) {
+    note('Nom, e-mail et mot de passe (8 caractères minimum) requis.');
+    return;
+  }
+
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: { data: { display_name: name } }
+  });
+
+  if (error) {
+    note(error.message);
+    return;
+  }
+
+  if (data.session) {
+    await refreshSession();
+    show('homeScreen');
+    note('Compte créé et connecté.');
+  } else {
+    note('Compte créé. Vérifiez votre e-mail.');
+  }
 };
-document.getElementById('serverInfo').onclick=()=>note('La gestion sécurisée des serveurs sera activée après déploiement de la fonction backend.');
-document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>note(b.dataset.msg));
-sb.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)});
+
+document.getElementById('serverInfo').onclick = () => {
+  note('La gestion des serveurs nécessite encore le backend.');
+};
+
+document.querySelectorAll('[data-msg]').forEach(button => {
+  button.onclick = () => note(button.dataset.msg);
+});
+
+sb.auth.onAuthStateChange(() => {
+  setTimeout(refreshSession, 0);
+});
+
 refreshSession();
