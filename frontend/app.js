@@ -198,8 +198,82 @@ async function loadXtreamList(action, targetId, categoryId = null) {
   });
 }
 
+// HOUSSNI ONE - GLOBAL SEARCH
+let searchCache = null;
+
+async function runGlobalSearch() {
+  const input = document.getElementById('globalSearch');
+  const results = document.getElementById('searchResults');
+  const query = input.value.trim().toLowerCase();
+
+  if (!query) {
+    note('كتب اسم القناة أو الفيلم أو المسلسل.');
+    return;
+  }
+
+  results.innerHTML = '<p>جاري البحث...</p>';
+
+  if (!searchCache) {
+    const [live, movies, series] = await Promise.all([
+      xtreamRequest('live'),
+      xtreamRequest('movies'),
+      xtreamRequest('series')
+    ]);
+
+    if (!live || !movies || !series) {
+      results.innerHTML = '<p>تعذر تحميل نتائج البحث.</p>';
+      return;
+    }
+
+    searchCache = { live, movies, series };
+  }
+
+  const sources = [
+    { key: 'live', label: 'قناة مباشرة', screen: 'liveScreen', target: 'liveChannels' },
+    { key: 'movies', label: 'فيلم', screen: 'filmsScreen', target: 'filmsList' },
+    { key: 'series', label: 'مسلسل', screen: 'seriesScreen', target: 'seriesList' }
+  ];
+
+  const matches = [];
+
+  sources.forEach(source => {
+    searchCache[source.key].forEach(item => {
+      const name = item.name || item.stream_name || item.title || '';
+      if (name.toLowerCase().includes(query)) {
+        matches.push({ name, ...source });
+      }
+    });
+  });
+
+  if (matches.length === 0) {
+    results.innerHTML = '<p>ما لقينا حتى نتيجة.</p>';
+    return;
+  }
+
+  results.innerHTML = matches.slice(0, 30).map((item, index) => `
+    <button class="search-result-item" data-result="${index}">
+      <b>${escapeHTML(item.name)}</b>
+      <small>${item.label}</small>
+    </button>
+  `).join('');
+
+  results.querySelectorAll('[data-result]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const item = matches[Number(button.dataset.result)];
+      show(item.screen);
+      await loadXtreamList(item.key, item.target);
+    });
+  });
+}
+
+document.getElementById('searchBtn').addEventListener('click', runGlobalSearch);
+
+document.getElementById('globalSearch').addEventListener('keydown', event => {
+  if (event.key === 'Enter') runGlobalSearch();
+});
 
 let currentRole = 'user';
+
 
 async function refreshSession() {
   try {
