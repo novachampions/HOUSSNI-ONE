@@ -98,6 +98,7 @@ async function loadXtreamCategories(targetId, type) {
     });
   });
 }
+
 async function loadXtreamList(action, targetId, categoryId = null) {
   const container = document.getElementById(targetId);
   if (!container) return;
@@ -122,31 +123,81 @@ async function loadXtreamList(action, targetId, categoryId = null) {
     );
 
     const image = item.stream_icon ||
-  item.stream_icon_url ||
-  item.logo ||
-  item.icon ||
-  item.cover ||
-  item.movie_image ||
-  item.backdrop_path ||
-  '';
+      item.stream_icon_url ||
+      item.logo ||
+      item.icon ||
+      item.cover ||
+      item.movie_image ||
+      item.backdrop_path ||
+      '';
+
+    const isLive = action === 'live';
+    const streamId = item.stream_id;
+    const extension = item.container_extension ||
+      (isLive ? 'ts' : 'mp4');
 
     return `
       <div class="admin-section">
         ${image ? `
-        <img
-  src="${escapeHTML(image)}"
-  alt="${name}"
-  style="width:100%;height:110px;object-fit:contain;background:#171717;padding:8px;border-radius:12px"
-  loading="lazy"
-  referrerpolicy="no-referrer"
-  onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('no-image');"
->
+          <img
+            src="${escapeHTML(image)}"
+            alt="${name}"
+            style="width:100%;height:110px;object-fit:contain;background:#171717;padding:8px;border-radius:12px"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('no-image');"
+          >
         ` : ''}
         <b>${name}</b>
+        ${isLive && streamId ? `
+          <button
+            type="button"
+            class="vlc-play-btn"
+            data-stream-id="${escapeHTML(String(streamId))}"
+            data-extension="${escapeHTML(String(extension))}"
+          >▶ تشغيل على VLC</button>
+        ` : ''}
       </div>
     `;
   }).join('');
+
+  container.querySelectorAll('.vlc-play-btn').forEach(button => {
+    button.addEventListener('click', async () => {
+      const streamId = button.dataset.streamId;
+      const extension = button.dataset.extension || 'ts';
+
+      button.disabled = true;
+      button.textContent = 'جاري التشغيل...';
+
+      try {
+        const result = await xtreamRequest('play', null, {
+          streamId,
+          contentType: 'live',
+          extension
+        });
+
+        if (!result || !result.url) {
+          note('تعذر الحصول على رابط القناة.');
+          return;
+        }
+
+        const url = result.url;
+        const scheme = url.startsWith('https://') ? 'https' : 'http';
+        const address = url.replace(/^https?:\/\//, '');
+
+        window.location.href =
+          `intent://${address}#Intent;scheme=${scheme};package=org.videolan.vlc;type=video/*;end`;
+
+      } catch (error) {
+        note('وقع خطأ أثناء فتح VLC.');
+      } finally {
+        button.disabled = false;
+        button.textContent = '▶ تشغيل على VLC';
+      }
+    });
+  });
 }
+
 
 let currentRole = 'user';
 
