@@ -73,7 +73,25 @@ async function xtreamRequest(action, categoryId = null) {
 
   return result;
 }
+async function loadXtreamCategories(targetId, type) {
+  const container = document.getElementById(targetId);
+  if (!container) return;
 
+  container.innerHTML = '<p>Chargement des catégories...</p>';
+
+  const data = await xtreamRequest(type + '_categories');
+
+  if (!Array.isArray(data) || data.length === 0) {
+    container.innerHTML = '<p>Aucune catégorie disponible.</p>';
+    return;
+  }
+
+  container.innerHTML = data.map(category => `
+    <button class="cat" data-category-id="${escapeHTML(category.category_id)}">
+      ${escapeHTML(category.category_name)}
+    </button>
+  `).join('');
+}
 async function loadXtreamList(action, targetId) {
   const container = document.getElementById(targetId);
   if (!container) return;
