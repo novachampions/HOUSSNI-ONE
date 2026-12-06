@@ -121,7 +121,14 @@ async function loadXtreamList(action, targetId, categoryId = null) {
       item.name || item.stream_name || item.title || 'Sans titre'
     );
 
-    const image = item.stream_icon || item.cover || item.movie_image || '';
+    const image = item.stream_icon ||
+  item.stream_icon_url ||
+  item.logo ||
+  item.icon ||
+  item.cover ||
+  item.movie_image ||
+  item.backdrop_path ||
+  '';
 
     return `
       <div class="admin-section">
