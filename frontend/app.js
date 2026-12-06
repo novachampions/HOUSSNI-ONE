@@ -346,7 +346,7 @@ document.querySelectorAll('.cat[data-section]').forEach(button => {
     }
 
     if (section === 'filmsScreen') {
-      await loadXtreamList('movies', 'filmsList');
+  await loadXtreamCategories('movieCategories', 'movie');
     }
 
     if (section === 'seriesScreen') {
