@@ -46,7 +46,7 @@ let currentUser = null;
 const XTREAM_FUNCTION_URL =
   SUPABASE_URL + '/functions/v1/smooth-responder';
 
-async function xtreamRequest(action, categoryId = null) {
+async function xtreamRequest(action, categoryId = null, extra = {}) {
   const { data: { session }, error } = await sb.auth.getSession();
 
   if (error || !session) {
@@ -61,7 +61,7 @@ async function xtreamRequest(action, categoryId = null) {
       'apikey': SUPABASE_PUBLISHABLE_KEY,
       'Authorization': 'Bearer ' + session.access_token
     },
-    body: JSON.stringify({ action, categoryId })
+    body: JSON.stringify({ action, categoryId, ...extra })
   });
 
   const result = await response.json();
