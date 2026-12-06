@@ -1,0 +1,10 @@
+{
+  "name": "HOUSSNI ONE",
+  "short_name": "HOUSSNI ONE",
+  "description": "The Home of Entertainment",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080909",
+  "theme_color": "#090909",
+  "orientation": "portrait"
+}
