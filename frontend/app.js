@@ -193,5 +193,63 @@ document.querySelectorAll('[data-msg]').forEach(button => {
 sb.auth.onAuthStateChange(() => {
   setTimeout(refreshSession, 0);
 });
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
 
+async function loadUsers() {
+  const list = document.getElementById('usersList');
+  const message = document.getElementById('usersMessage');
+
+  if (!currentUser || currentRole !== 'admin') {
+    message.textContent = 'Accès administrateur requis.';
+    return;
+  }
+
+  message.textContent = 'Chargement...';
+  list.innerHTML = '';
+
+  const { data, error } = await sb
+    .from('profiles')
+    .select('id, display_name, email, role, is_active')
+    .order('display_name');
+
+  if (error) {
+    message.textContent = 'Erreur : ' + error.message;
+    return;
+  }
+
+  message.textContent = data.length + ' compte(s) trouvé(s).';
+
+  list.innerHTML = data.map(user => `
+    <div class="admin-section">
+      <b>${escapeHTML(user.display_name || 'Sans nom')}</b>
+      <p>${escapeHTML(user.email || 'E-mail non disponible')}</p>
+      <p>Rôle : ${escapeHTML(user.role)}</p>
+      <p>État : ${user.is_active ? 'Actif' : 'Inactif'}</p>
+    </div>
+  `).join('');
+}
+
+document.getElementById('usersBtn').onclick = async () => {
+  await refreshSession();
+
+  if (!currentUser || currentRole !== 'admin') {
+    note('Accès administrateur requis.');
+    return;
+  }
+
+  show('usersScreen');
+  await loadUsers();
+};
+
+document.getElementById('usersBack').onclick = () => show('adminScreen');
+
+document.getElementById('refreshUsers').onclick = loadUsers;
 refreshSession();
