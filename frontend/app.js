@@ -43,6 +43,36 @@ const sb = window.supabase.createClient(
 );
 
 let currentUser = null;
+const XTREAM_FUNCTION_URL =
+  SUPABASE_URL + '/functions/v1/smooth-responder';
+
+async function xtreamRequest(action, categoryId = null) {
+  const { data: { session }, error } = await sb.auth.getSession();
+
+  if (error || !session) {
+    note('خاصك تسجل الدخول أولاً.');
+    return null;
+  }
+
+  const response = await fetch(XTREAM_FUNCTION_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_PUBLISHABLE_KEY,
+      'Authorization': 'Bearer ' + session.access_token
+    },
+    body: JSON.stringify({ action, categoryId })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    note(result.error || 'Erreur de chargement.');
+    return null;
+  }
+
+  return result;
+}
 let currentRole = 'user';
 
 async function refreshSession() {
