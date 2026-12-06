@@ -208,7 +208,7 @@ document.querySelectorAll('.cat[data-section]').forEach(button => {
     show(section);
 
     if (section === 'liveScreen') {
-      await loadXtreamList('live', 'liveChannels');
+  await loadXtreamCategories('liveCategories', 'live');
     }
 
     if (section === 'filmsScreen') {
