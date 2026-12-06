@@ -94,7 +94,11 @@ async function loadXtreamCategories(targetId, type) {
 
   container.querySelectorAll('[data-category-id]').forEach(button => {
     button.addEventListener('click', () => {
-      loadXtreamList(type, type === 'live' ? 'liveChannels' : type === 'movies' ? 'filmsList' : 'seriesList', button.dataset.categoryId);
+      const action = type === 'movie' ? 'movies' : type;
+      const target = type === 'live' ? 'liveChannels' :
+                     type === 'movie' ? 'filmsList' : 'seriesList';
+
+      loadXtreamList(action, target, button.dataset.categoryId);
     });
   });
 }
