@@ -73,6 +73,132 @@ async function xtreamRequest(action, categoryId = null, extra = {}) {
 
   return result;
 }
+
+function getSportToday() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+function renderSportMatches(matches, targetId) {
+  const container = document.getElementById(targetId);
+  if (!container) return;
+
+  if (!Array.isArray(matches) || matches.length === 0) {
+    container.innerHTML = '<p>لا توجد مباريات في هذا الوقت.</p>';
+    return;
+  }
+
+  container.innerHTML = matches.map(match => {
+    const home = escapeHTML(match.home_team || 'Home');
+    const away = escapeHTML(match.away_team || 'Away');
+    const league = escapeHTML(match.league_name || '');
+    const status = escapeHTML(match.minute || match.status || '');
+    const homeScore = match.home_score ?? '-';
+    const awayScore = match.away_score ?? '-';
+    const time = escapeHTML(match.datetime || match.date || '');
+
+    return `
+      <div class="admin-section sport-match-card">
+        <small>${league}</small>
+        <div class="sport-match-teams">
+          <b>${home}</b>
+          <strong>${homeScore} - ${awayScore}</strong>
+          <b>${away}</b>
+        </div>
+        <small>${status} ${time}</small>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadSportFixtures(date, targetId) {
+  const container = document.getElementById(targetId);
+  if (!container) return;
+
+  container.innerHTML = '<p>Chargement...</p>';
+
+  const result = await xtreamRequest('sport_fixtures', null, { date });
+
+  if (!result) {
+    container.innerHTML = '<p>تعذر تحميل المباريات.</p>';
+    return;
+  }
+
+  renderSportMatches(result.data, targetId);
+}
+
+async function loadSportLive() {
+  const container = document.getElementById('sportLiveList');
+  if (!container) return;
+
+  container.innerHTML = '<p>Chargement...</p>';
+
+  const result = await xtreamRequest('sport_live');
+
+  if (!result) {
+    container.innerHTML = '<p>تعذر تحميل المباريات المباشرة.</p>';
+    return;
+  }
+
+  renderSportMatches(result.data, 'sportLiveList');
+}
+
+async function loadSportCenter() {
+  const dateInput = document.getElementById('sportDate');
+
+  if (dateInput && !dateInput.value) {
+    dateInput.value = getSportToday();
+  }
+
+  if (!window.sportTabsInitialized) {
+    window.sportTabsInitialized = true;
+
+    document.querySelectorAll('[data-sport-view]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const view = button.dataset.sportView;
+
+        document.querySelectorAll('[data-sport-view]').forEach(tab => {
+          tab.classList.toggle('active', tab === button);
+        });
+
+        document.querySelectorAll('.sport-view').forEach(section => {
+          section.style.display = 'none';
+        });
+
+        const target = document.getElementById(
+          view === 'live' ? 'sportLiveView' :
+          view === 'fixtures' ? 'sportFixturesView' :
+          view === 'leagues' ? 'sportLeaguesView' :
+          'sportStandingsView'
+        );
+
+        if (target) target.style.display = 'block';
+
+        if (view === 'live') {
+          await loadSportLive();
+        }
+
+        if (view === 'fixtures') {
+          await loadSportFixtures(
+            dateInput.value || getSportToday(),
+            'sportFixturesList'
+          );
+        }
+      });
+    });
+
+    document.getElementById('sportRefreshBtn')?.addEventListener('click', () => {
+      loadSportFixtures(
+        dateInput.value || getSportToday(),
+        'sportFixturesList'
+      );
+    });
+  }
+
+  await loadSportLive();
+      }
+  
 async function loadXtreamCategories(targetId, type) {
   const container = document.getElementById(targetId);
   if (!container) return;
