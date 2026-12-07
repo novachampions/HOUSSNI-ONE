@@ -780,3 +780,204 @@ document.getElementById('usersBack').onclick = () => show('adminScreen');
 
 document.getElementById('refreshUsers').onclick = loadUsers;
 refreshSession();
+
+async function openSportMatch(matchId) {
+  if (!matchId) {
+    note('رقم المباراة غير متوفر.');
+    return;
+  }
+
+  const details = document.getElementById('sportMatchDetails');
+  if (!details) return;
+
+  document.querySelectorAll('.sport-view').forEach(el => {
+    el.style.display = 'none';
+  });
+
+  details.style.display = 'block';
+  details.innerHTML = '<p>جاري تحميل تفاصيل المباراة...</p>';
+
+  try {
+    const [matchRes, eventsRes, statsRes, lineupsRes] =
+      await Promise.all([
+        xtreamRequest('sport_match', null, { matchId }),
+        xtreamRequest('sport_events', null, { matchId }),
+        xtreamRequest('sport_stats', null, { matchId }),
+        xtreamRequest('sport_lineups', null, { matchId })
+      ]);
+
+    if (!matchRes) {
+      details.innerHTML = '<p>تعذر تحميل المباراة.</p>';
+      return;
+    }
+
+    const match = matchRes.fixture || matchRes.data || matchRes;
+    const events = eventsRes?.data || [];
+    const stats = statsRes?.data || {};
+    const lineups = lineupsRes?.data || {};
+
+    const safe = value => escapeHTML(String(value ?? ''));
+    const home = match.home_team || 'Home';
+    const away = match.away_team || 'Away';
+    const homeLogo = match.home_logo_url || '';
+    const awayLogo = match.away_logo_url || '';
+
+    const logo = (url, name) => url
+      ? `<img src="${safe(url)}" alt="${safe(name)}"
+          class="sport-team-logo"
+          onerror="this.style.display='none'">`
+      : '<div class="sport-team-logo sport-logo-placeholder">⚽</div>';
+
+    const status = match.minute || match.status || '';
+    const homeScore = match.home_score ?? '-';
+    const awayScore = match.away_score ?? '-';
+
+    details.innerHTML = `
+      <button class="sport-back-btn" id="sportBackBtn">
+        ← العودة للمباريات
+      </button>
+
+      <div class="sport-detail-header">
+        <small>${safe(match.league_name || '')}</small>
+        <div class="sport-detail-score">
+          <div>${logo(homeLogo, home)}<b>${safe(home)}</b></div>
+          <strong>${safe(homeScore)} - ${safe(awayScore)}</strong>
+          <div>${logo(awayLogo, away)}<b>${safe(away)}</b></div>
+        </div>
+        <span>${safe(status)}</span>
+      </div>
+
+      <div class="sport-detail-tabs">
+        <button class="active" data-detail-tab="events">الأحداث</button>
+        <button data-detail-tab="stats">الإحصائيات</button>
+        <button data-detail-tab="lineups">التشكيلة والاحتياط</button>
+      </div>
+
+      <div id="sportDetailEvents" class="sport-detail-panel">
+        <h3>⚽ أحداث المباراة</h3>
+        ${
+          events.length
+            ? events.map(event => `
+              <div class="sport-event-row">
+                <b>${safe(event.minute || '')}</b>
+                <span>${safe(event.player_name || '')}</span>
+                <span>${safe(event.event_type || '')}</span>
+                <small>${safe(event.extra_info || '')}</small>
+              </div>
+            `).join('')
+            : '<p>الأحداث غير متوفرة حالياً.</p>'
+        }
+      </div>
+
+      <div id="sportDetailStats" class="sport-detail-panel" style="display:none">
+        <h3>📊 إحصائيات المباراة</h3>
+        <div class="sport-stats-head">
+          <b>${safe(home)}</b>
+          <b>الإحصائيات</b>
+          <b>${safe(away)}</b>
+        </div>
+        ${
+          statsRes?.available === false
+            ? '<p>الإحصائيات غير متوفرة لهذه المباراة.</p>'
+            : Object.entries(stats.home || {}).map(([key, value]) => {
+                const awayValue = stats.away?.[key] ?? '-';
+                return `
+                  <div class="sport-stat-row">
+                    <b>${safe(value)}</b>
+                    <span>${safe(key.replaceAll('_', ' '))}</span>
+                    <b>${safe(awayValue)}</b>
+                  </div>
+                `;
+              }).join('') || '<p>لا توجد إحصائيات متاحة.</p>'
+        }
+      </div>
+
+      <div id="sportDetailLineups" class="sport-detail-panel" style="display:none">
+        <h3>📋 التشكيلات الرسمية</h3>
+        ${
+          lineups.home || lineups.away
+            ? `
+              <div class="sport-lineups-grid">
+                <div>
+                  <h4>${safe(home)} - الأساسيون</h4>
+                  ${renderSportPlayers(lineups.home?.starters)}
+                  <h4>الاحتياط</h4>
+                  ${renderSportPlayers(lineups.home?.subs)}
+                </div>
+                <div>
+                  <h4>${safe(away)} - الأساسيون</h4>
+                  ${renderSportPlayers(lineups.away?.starters)}
+                  <h4>الاحتياط</h4>
+                  ${renderSportPlayers(lineups.away?.subs)}
+                </div>
+              </div>
+            `
+            : '<p>التشكيلات غير متوفرة حالياً.</p>'
+        }
+      </div>
+    `;
+
+    document.getElementById('sportBackBtn').onclick = () => {
+      details.style.display = 'none';
+      const active = document.querySelector(
+        '[data-sport-view].active'
+      );
+      const view = active?.dataset.sportView || 'live';
+
+      const target = document.getElementById(
+        view === 'live' ? 'sportLiveView' :
+        view === 'fixtures' ? 'sportFixturesView' :
+        view === 'leagues' ? 'sportLeaguesView' :
+        'sportStandingsView'
+      );
+
+      if (target) target.style.display = 'block';
+    };
+
+    details.querySelectorAll('[data-detail-tab]').forEach(button => {
+      button.onclick = () => {
+        details.querySelectorAll('[data-detail-tab]').forEach(tab => {
+          tab.classList.toggle('active', tab === button);
+        });
+
+        details.querySelectorAll('.sport-detail-panel').forEach(panel => {
+          panel.style.display = 'none';
+        });
+
+        const panel = document.getElementById(
+          button.dataset.detailTab === 'events'
+            ? 'sportDetailEvents'
+            : button.dataset.detailTab === 'stats'
+              ? 'sportDetailStats'
+              : 'sportDetailLineups'
+        );
+
+        if (panel) panel.style.display = 'block';
+      };
+    });
+
+  } catch (error) {
+    console.error(error);
+    details.innerHTML = '<p>وقع خطأ أثناء تحميل تفاصيل المباراة.</p>';
+  }
+}
+
+function renderSportPlayers(players) {
+  if (!Array.isArray(players) || !players.length) {
+    return '<p>غير متوفر</p>';
+  }
+
+  return players.map(player => `
+    <div class="sport-player-row">
+      <span>${safeSportText(player.shirt ?? '')}</span>
+      <b>${safeSportText(player.name || 'Joueur')}</b>
+      <small>${safeSportText(player.position || '')}</small>
+      ${player.is_captain ? '<span>©</span>' : ''}
+    </div>
+  `).join('');
+}
+
+function safeSportText(value) {
+  return escapeHTML(String(value ?? ''));
+}
+
