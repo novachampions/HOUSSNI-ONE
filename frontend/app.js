@@ -199,15 +199,43 @@ const isMovie = action === 'movies';
       }
 
       playerTitle.textContent = title;
-      video.pause();
-      video.src = result.url;
 
-      show('playerScreen');
-      video.load();
+video.pause();
 
-      video.play().catch(() => {
-        note('اضغط على زر التشغيل داخل المشغل.');
-      });
+if (video.hlsInstance) {
+  video.hlsInstance.destroy();
+  video.hlsInstance = null;
+}
+
+show('playerScreen');
+
+if (result.url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
+  const hls = new Hls();
+  video.hlsInstance = hls;
+
+  hls.loadSource(result.url);
+  hls.attachMedia(video);
+
+  hls.on(Hls.Events.MANIFEST_PARSED, () => {
+    video.play().catch(() => {
+      note('اضغط على زر التشغيل داخل المشغل.');
+    });
+  });
+
+  hls.on(Hls.Events.ERROR, (event, data) => {
+    if (data.fatal) {
+      note('تعذر تشغيل البث. تحقق من صيغة الرابط.');
+    }
+  });
+
+} else {
+  video.src = result.url;
+  video.load();
+
+  video.play().catch(() => {
+    note('اضغط على زر التشغيل داخل المشغل.');
+  });
+}
 
     } catch (error) {
       note('وقع خطأ أثناء التشغيل.');
