@@ -292,4 +292,25 @@ pointer-events:none;
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+  <script>
+(function(){
+  var splash = document.getElementById('h1-splash');
+  if (!splash) return;
+
+  function hideSplash(){
+    splash.classList.add('hide');
+    setTimeout(function(){
+      if (splash.parentNode) {
+        splash.parentNode.removeChild(splash);
+      }
+    }, 700);
+  }
+
+  window.addEventListener('load', function(){
+    setTimeout(hideSplash, 2800);
+  });
+
+  setTimeout(hideSplash, 6500);
+})();
+  </script>
 </body></html>
