@@ -443,7 +443,10 @@ async function openSeriesDetails(seriesId, seriesTitle, seriesImage) {
       seriesImage ||
       '';
 
-    infoBox.innerHTML = `
+infoBox.innerHTML = `
+  <div class="series-info-card">
+
+    <div class="series-info-top">
       ${image ? `
         <img
           src="${escapeHTML(String(image))}"
@@ -452,11 +455,41 @@ async function openSeriesDetails(seriesId, seriesTitle, seriesImage) {
           onerror="this.style.display='none'"
         >
       ` : ''}
-      <h2>${escapeHTML(title)}</h2>
-      ${info.genre ? `<p>${escapeHTML(info.genre)}</p>` : ''}
-      ${info.plot ? `<p>${escapeHTML(info.plot)}</p>` : ''}
-      ${info.rating ? `<p>⭐ ${escapeHTML(info.rating)}</p>` : ''}
-    `;
+
+      <div class="series-info-main">
+        <span class="series-info-label">HOUSSNI ONE • SERIES</span>
+
+        <h2>${escapeHTML(title)}</h2>
+
+        ${info.genre ? `
+          <div class="series-info-meta">
+            <span class="series-info-genre">
+              ${escapeHTML(info.genre)}
+            </span>
+          </div>
+        ` : ''}
+
+        ${info.rating ? `
+          <div class="series-info-rating">
+            <span>★</span>
+            <b>${escapeHTML(String(info.rating))}</b>
+            <small>التقييم</small>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    ${info.plot ? `
+      <div class="series-info-plot">
+        <h3>نبذة عن المسلسل</h3>
+        <p>${escapeHTML(info.plot)}</p>
+      </div>
+    ` : ''}
+
+  </div>
+`;
+    
+
 
     const rawEpisodes = result.episodes || {};
     let groups = [];
