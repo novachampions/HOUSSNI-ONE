@@ -380,7 +380,7 @@ document.querySelectorAll('.cat[data-section]').forEach(button => {
     }
 
     if (section === 'sportsScreen') {
-      await loadXtreamList('live', 'sportsChannels');
+  await loadSportCenter();
     }
   });
 });
