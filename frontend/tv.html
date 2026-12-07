@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909"><title>HOUSSNI ONE</title>
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tv.css">
+<title>HOUSSNI ONE TV</title>
 <style>
 .auth-wrap{min-height:calc(100vh - 138px);display:grid;place-items:center;padding:25px 18px}
 .auth-card,.admin-card{width:100%;max-width:520px;background:#121614;border:1px solid #30352e;border-radius:13px;padding:23px;box-shadow:0 18px 55px #0008}
@@ -291,7 +293,7 @@ pointer-events:none;
 <nav class="bottom-nav"><button class="nav-item selected" data-screen="homeScreen"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-screen="authScreen"><span>♙</span><small>Compte</small></button><button class="nav-item" id="adminNav"><span>⚙</span><small>Admin</small></button></nav>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+ <script src="tv-remote.js"></script>
   <script>
 (function(){
   var splash = document.getElementById('h1-splash');
