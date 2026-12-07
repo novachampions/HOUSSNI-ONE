@@ -728,3 +728,151 @@ button.primary, .btn-primary, .gold-button {
     border-radius: 14px;
   }
 }
+
+/* HOUSSNI ONE — MOROCCAN HERITAGE THEME
+   Zellige green • Riad arch • ivory plaster • copper
+   Add this entire block at the VERY END of frontend/style.css
+*/
+:root{
+  --bg:#071b17;--panel:#0d2923;--panel2:#12372f;
+  --gold:#bd8150;--gold2:#e4bd8b;--line:rgba(228,189,139,.22);
+  --text:#f4eddf;--muted:#b7b5a8;
+  --morocco-green:#0e4639;--morocco-cream:#f0e5d0;--morocco-copper:#bd8150;
+}
+html,body{background-color:#071b17!important;color:var(--morocco-cream)}
+body{
+ background:radial-gradient(ellipse at 50% -12%,rgba(189,129,80,.13),transparent 48%),
+ radial-gradient(ellipse at 100% 30%,rgba(14,70,57,.28),transparent 42%),#071b17!important;
+ color:var(--morocco-cream)
+}
+.topbar{background:rgba(5,25,21,.95)!important;border-bottom:1px solid rgba(228,189,139,.27);box-shadow:0 8px 24px #0004}
+.brand{color:#f4eddf}.brand b{color:var(--gold2)}
+.brand-mark{border-color:var(--gold2);color:var(--gold2);border-radius:48% 48% 12px 12px;background:linear-gradient(145deg,#164b3d,#09251f);box-shadow:0 0 0 4px rgba(189,129,80,.08),0 8px 20px #0005}
+.icon-btn,.profile{border-color:rgba(228,189,139,.32);background:#12372f;color:#f4eddf}
+.profile{background:linear-gradient(145deg,#e4bd8b,#ad7045);color:#14251f}
+
+/* Home hero: Moroccan riad arch */
+.hero{
+ min-height:490px;margin:12px 12px 0;padding:34px 22px 38px;
+ border:1px solid rgba(228,189,139,.32);
+ border-radius:150px 150px 18px 18px/105px 105px 18px 18px;
+ background:
+ radial-gradient(ellipse at 50% 5%,rgba(228,189,139,.20),transparent 42%),
+ repeating-linear-gradient(45deg,rgba(228,189,139,.035) 0 1px,transparent 1px 23px),
+ repeating-linear-gradient(-45deg,rgba(228,189,139,.035) 0 1px,transparent 1px 23px),
+ linear-gradient(145deg,#17483b 0%,#0b2d25 52%,#061a16 100%)!important;
+ box-shadow:inset 0 0 65px #0004,0 18px 38px #0005
+}
+.hero:before{
+ content:"";position:absolute;z-index:0;width:66%;height:88%;right:-9%;top:8%;
+ border:2px solid rgba(228,189,139,.22);border-bottom:0;
+ border-radius:50% 50% 0 0/38% 38% 0 0;
+ box-shadow:inset 0 0 0 8px rgba(228,189,139,.035),inset 0 0 0 17px rgba(228,189,139,.025);
+ pointer-events:none
+}
+.hero-shade{z-index:0;background:linear-gradient(0deg,rgba(4,20,16,.55),transparent 65%)}
+.hero-content{z-index:2}
+.eyebrow{color:var(--gold2);letter-spacing:2px}
+.hero h1,.hero h1 em,.hero h2{color:#f1d8b4;text-shadow:0 4px 20px #0007}
+.hero-copy{color:#e0dfd2}.hero-meta{color:#d1c7b5}
+.hero-pagination i.active{background:var(--gold2)}
+
+/* Zellige category chips */
+.quick-cats{background:rgba(5,25,21,.96);border-bottom:1px solid rgba(228,189,139,.13)}
+.cat{background:linear-gradient(145deg,#12392f,#0a251f);color:#e8e0d1;border:1px solid rgba(228,189,139,.24);border-radius:9px 9px 9px 2px}
+.cat span{color:var(--gold2)}
+.cat.active{background:linear-gradient(135deg,#e8c99f,#b8794b);border-color:#f0d8b8;color:#17271f}
+.cat.active span{color:#17271f}
+.section{padding-top:26px}.section-head{align-items:center}
+.section h2{color:#f2e8d7;font-weight:800}.section-head .eyebrow{color:var(--gold2)}
+.see-all{color:var(--gold2)}
+
+/* Poster frames and content cards */
+.poster-card{width:122px;flex-basis:122px}
+.poster{border:1px solid rgba(228,189,139,.42);border-radius:42px 42px 10px 10px/30px 30px 10px 10px;box-shadow:0 10px 24px #0007,inset 0 0 0 3px rgba(228,189,139,.08)}
+.poster:after{background:linear-gradient(0deg,rgba(3,20,16,.78),transparent 65%)}
+.poster-tag{background:#e4bd8b;color:#17271f;border-radius:3px 8px 3px 8px}
+.poster-card>b{color:#f0e5d0}.poster-card small{color:#c2b9a8}
+.continue-card,.feature-strip,.sports-banner{
+ background:repeating-linear-gradient(45deg,rgba(228,189,139,.025) 0 1px,transparent 1px 18px),linear-gradient(145deg,#12392f,#0a251f);
+ border:1px solid rgba(228,189,139,.26);border-radius:8px 16px
+}
+.continue-poster{border:1px solid rgba(228,189,139,.32)}
+.progress{background:#25463b}.progress span{background:linear-gradient(90deg,#b8794b,#edc99d)}
+.play-small{color:#f0d5b4;background:#173d32;border-color:rgba(228,189,139,.45)}
+.feature-icon{background:#214c3e;color:#edc99d;border:1px solid rgba(228,189,139,.28);border-radius:50% 50% 8px 8px}
+.feature-strip b,.sports-banner h3{color:#f0e5d0}.feature-strip small{color:#c3bdad}.gold-arrow{color:var(--gold2)}
+.sports-banner{background:radial-gradient(circle at 85% 50%,rgba(228,189,139,.12),transparent 30%),linear-gradient(110deg,#17483b,#09251f)}
+
+/* Live TV, films, series and admin */
+.admin-shell{background:transparent;border:0;box-shadow:none}
+.admin-shell>h1{color:#f2e8d7}.admin-shell>p{color:#c2b9a8}
+.categories-list button,.categories-list .cat{background:#12392f;color:#e9dfce;border:1px solid rgba(228,189,139,.24);border-radius:8px 8px 8px 2px}
+#liveChannels>.admin-section,#filmsList>.admin-section,#seriesList>.admin-section,#sportsChannels>.admin-section,#usersList>.admin-section{
+ background:linear-gradient(150deg,#164337,#0a251f);border:1px solid rgba(228,189,139,.23);
+ border-radius:9px 16px 9px 9px;box-shadow:0 9px 22px #0004,inset 0 0 0 2px rgba(228,189,139,.025)
+}
+#liveChannels img,#filmsList img,#seriesList img,#sportsChannels img{border:1px solid rgba(228,189,139,.25);border-radius:7px 13px 7px 7px!important}
+#liveChannels b,#filmsList b,#seriesList b,#sportsChannels b,#usersList b{color:#f0e5d0}
+.vlc-play-btn{color:#f0d5b4;background:rgba(189,129,80,.14);border-color:rgba(228,189,139,.45);border-radius:7px 7px 7px 2px}
+.admin-section{background:linear-gradient(145deg,#12392f,#0a251f);border:1px solid rgba(228,189,139,.22);border-radius:9px 16px 9px 9px}
+.admin-section h2{color:#f0e5d0}.admin-section p{color:#c6c0b1}
+.status{color:#f0d5b4;border-color:rgba(228,189,139,.45);background:rgba(189,129,80,.13)}
+.stats .stat,.admin-menu button{background:linear-gradient(145deg,#164337,#0a251f);border:1px solid rgba(228,189,139,.23);border-radius:9px 15px 9px 9px}
+.stat b,.admin-menu strong{color:var(--gold2)}.admin-menu button{color:#f0e5d0}
+.admin-top small{color:var(--gold2)}
+.logout,#adminBack,#usersBack{color:#f0d5b4;background:#12372f;border-color:rgba(228,189,139,.4)}
+
+/* Login and admin cards */
+.auth-wrap{background:transparent}
+.auth-card,.admin-card{
+ background:repeating-linear-gradient(45deg,rgba(228,189,139,.025) 0 1px,transparent 1px 20px),linear-gradient(145deg,#164337,#09251f);
+ border:1px solid rgba(228,189,139,.34);border-radius:110px 110px 18px 18px/55px 55px 18px 18px;
+ box-shadow:0 22px 65px #0008,inset 0 0 0 5px rgba(228,189,139,.035)
+}
+.auth-logo{color:#f0d5b4}.auth-logo span{color:#d1c7b5}
+.auth-card h1,.admin-card h1{color:#f4eddf}.sub{color:#c9c1b1}
+.field span{color:#e8dfd0}
+.field input,.field select{background:#071b17;border:1px solid rgba(228,189,139,.25);color:#f4eddf;border-radius:7px 7px 7px 2px}
+.field input:focus,.field select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(228,189,139,.12)}
+.primary,.btn-gold{background:linear-gradient(135deg,#edc99d,#b8794b)!important;color:#17271f!important;border-radius:7px 7px 7px 2px;box-shadow:0 7px 20px rgba(189,129,80,.2)}
+.text-link{color:#f0d5b4}
+.demo-note{background:#0a251f;color:#c9c1b1;border:1px solid rgba(228,189,139,.16)}
+
+/* Search */
+.search-box{background:#0d2923;border:1px solid rgba(228,189,139,.35);border-radius:8px 14px 8px 8px}
+.search-box>span{color:var(--gold2)}.search-box input{color:#f4eddf}
+.search-box button{background:linear-gradient(135deg,#edc99d,#b8794b);color:#17271f;border-radius:6px 6px 6px 2px}
+.search-results .search-result-item{background:linear-gradient(145deg,#164337,#0a251f);border:1px solid rgba(228,189,139,.25);color:#f4eddf}
+.search-result-item small{color:var(--gold2)}
+
+/* Football center */
+.sport-tab,.sport-detail-tabs button{background:#0d2923;color:#d8d1c3;border:1px solid rgba(228,189,139,.22);border-radius:7px 7px 7px 2px}
+.sport-tab.active,.sport-detail-tabs button.active{background:linear-gradient(135deg,#edc99d,#b8794b);color:#17271f;border-color:#edc99d}
+.sport-league-group,.sport-match-card,.sport-detail-panel{background:linear-gradient(145deg,#12392f,#09251f);border-color:rgba(228,189,139,.22);border-radius:10px}
+.sport-league-header{background:#17483b;color:#f0d5b4;border-color:rgba(228,189,139,.2)}
+.sport-league-header small,.sport-match-status{color:#c4bba9}
+.sport-team b,.sport-detail-score>div{color:#f4eddf}
+.sport-team-logo{background:#0a251f;border-color:rgba(228,189,139,.28)}
+.sport-logo-placeholder,.sport-score,.sport-detail-score>strong,.sport-detail-header,.sport-detail-panel h3,.sport-event-row>b,.sport-event-row>span:last-of-type,.sport-stats-head,.sport-lineups-grid h4,.sport-player-row>span:first-child{color:var(--gold2)}
+.sport-empty{background:#0d2923;border-color:rgba(228,189,139,.22);color:#c9c1b1}
+.sport-date-filter input,#sportLeagueSelect{background:#071b17;color:#f4eddf;border-color:rgba(228,189,139,.28)}
+.sport-date-filter button{background:linear-gradient(135deg,#edc99d,#b8794b);color:#17271f}
+
+/* Bottom bar: carved cedar mood */
+.bottom-nav{background:rgba(5,25,21,.97)!important;border-top:1px solid rgba(228,189,139,.32);box-shadow:0 -8px 25px #0004}
+.nav-item{color:#91a79c}.nav-item.selected{color:#edc99d}
+.nav-item.selected span{filter:drop-shadow(0 0 7px rgba(228,189,139,.45))}
+.search-panel{background:rgba(5,25,21,.98)}
+.search-panel input{background:#0d2923;border-color:rgba(228,189,139,.35);color:#f4eddf}
+.close-search{color:#f0d5b4}
+.toast{background:#12372f;border-color:rgba(228,189,139,.45);color:#f4eddf}
+::-webkit-scrollbar-thumb{background:#986b49}
+button:focus-visible,input:focus-visible{outline-color:#edc99d}
+@media(max-width:600px){
+ .hero{margin:8px 8px 0;min-height:455px;padding:26px 17px 32px;border-radius:115px 115px 14px 14px/78px 78px 14px 14px}
+ .poster-card{width:112px;flex-basis:112px}
+ .auth-card,.admin-card{border-radius:75px 75px 15px 15px/42px 42px 15px 15px;padding:23px 19px}
+}
+@media(min-width:850px){.hero{margin:18px 18px 0}}
+    
