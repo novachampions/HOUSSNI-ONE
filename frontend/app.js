@@ -190,7 +190,7 @@ function renderSportMatches(matches, targetId) {
             : time || 'لم تبدأ';
 
         return `
-          <div class="sport-match-card">
+          <div class="sport-match-card" data-match-id="${escapeHTML(String(match.id || match.fixture_id || ''))}" onclick="openSportMatch(this.dataset.matchId)">
 
             <div class="sport-match-status ${isLive ? 'is-live' : ''}">
               ${statusText}
