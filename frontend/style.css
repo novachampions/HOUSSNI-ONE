@@ -1531,3 +1531,9 @@ img { max-width: 100%; }
   }
    }
                     
+.tasnim-word {
+  color: #e6bd79;
+  font-size: 1.2em;
+  font-weight: 900;
+  text-shadow: 0 0 12px rgba(230,189,121,.35);
+}
