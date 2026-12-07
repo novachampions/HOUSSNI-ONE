@@ -168,41 +168,55 @@ const isMovie = action === 'movies';
     `;
   }).join('');
 
-  container.querySelectorAll('.vlc-play-btn').forEach(button => {
-    button.addEventListener('click', async () => {
-      const streamId = button.dataset.streamId;
-      const extension = button.dataset.extension || 'ts';
+  container.querySelectorAll('.internal-play-btn').forEach(button => {
+  button.addEventListener('click', async () => {
+    const streamId = button.dataset.streamId;
+    const extension = button.dataset.extension;
+    const contentType = button.dataset.contentType;
+    const title = button.dataset.title;
 
-      button.disabled = true;
-      button.textContent = 'جاري التشغيل...';
+    button.disabled = true;
+    button.textContent = 'جاري التحضير...';
 
-      try {
-        const result = await xtreamRequest('play', null, {
-          streamId,
-          contentType: 'live',
-          extension
-        });
+    try {
+      const result = await xtreamRequest('play', null, {
+        streamId,
+        contentType,
+        extension
+      });
 
-        if (!result || !result.url) {
-          note('تعذر الحصول على رابط القناة.');
-          return;
-        }
-
-        const url = result.url;
-        const scheme = url.startsWith('https://') ? 'https' : 'http';
-        const address = url.replace(/^https?:\/\//, '');
-
-        window.location.href =
-          `intent://${address}#Intent;scheme=${scheme};package=org.videolan.vlc;type=video/*;end`;
-
-      } catch (error) {
-        note('وقع خطأ أثناء فتح VLC.');
-      } finally {
-        button.disabled = false;
-        button.textContent = '▶ تشغيل على VLC';
+      if (!result || !result.url) {
+        note('تعذر الحصول على رابط التشغيل.');
+        return;
       }
-    });
+
+      const video = document.getElementById('internalVideo');
+      const playerTitle = document.getElementById('playerTitle');
+
+      if (!video || !playerTitle) {
+        note('المشغل غير موجود.');
+        return;
+      }
+
+      playerTitle.textContent = title;
+      video.pause();
+      video.src = result.url;
+
+      show('playerScreen');
+      video.load();
+
+      video.play().catch(() => {
+        note('اضغط على زر التشغيل داخل المشغل.');
+      });
+
+    } catch (error) {
+      note('وقع خطأ أثناء التشغيل.');
+    } finally {
+      button.disabled = false;
+      button.textContent = '▶ مشاهدة الآن';
+    }
   });
+});
 }
 
 // HOUSSNI ONE - GLOBAL SEARCH
