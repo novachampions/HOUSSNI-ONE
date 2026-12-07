@@ -1,4 +1,4 @@
-name: Build HOUSSNI ONE Android TV
+name: Build HOUSSNI ONE Android TV v2
 
 on:
   workflow_dispatch:
