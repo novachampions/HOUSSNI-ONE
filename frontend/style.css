@@ -1015,3 +1015,158 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* =====================================
+   HOUSSNI ONE — MEDIA CARDS REDESIGN
+   ===================================== */
+
+.media-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 18px !important;
+  padding: 16px 12px 30px !important;
+  align-items: start;
+}
+
+.media-card {
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, #17251f, #0b110e 75%);
+  border: 1px solid rgba(201, 160, 91, .22);
+  border-radius: 15px;
+  box-shadow: 0 7px 22px rgba(0, 0, 0, .28);
+  transition: transform .25s ease, border-color .25s ease;
+}
+
+.media-card:active {
+  transform: scale(.97);
+}
+
+.media-card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 35%, #344b3d, #101a14 70%);
+}
+
+.media-card-channel .media-card-art {
+  aspect-ratio: 4 / 3;
+  padding: 16px;
+}
+
+.media-poster-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media-channel-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 12px;
+}
+
+.media-type-tag {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  max-width: calc(100% - 18px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 5px 9px;
+  color: #f5e8c9;
+  background: rgba(8, 22, 15, .88);
+  border: 1px solid rgba(211, 174, 105, .55);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.media-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  min-height: 92px;
+}
+
+.media-card-info h3 {
+  margin: 0;
+  color: #f3ead8;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: right;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.media-card .vlc-play-btn {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #b78c4c;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #b78c4c, #80602f);
+  color: #10150f;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.media-card .vlc-play-btn:active {
+  transform: scale(.97);
+  filter: brightness(1.12);
+}
+
+.media-open-label {
+  color: #d6b77d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.media-no-image::before {
+  content: "HOUSSNI ONE";
+  color: #d6b77d;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.media-image-fallback {
+  color: #d6b77d;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px !important;
+  }
+
+  .media-card-info {
+    padding: 9px;
+  }
+}
+
+@media (min-width: 700px) {
+  .media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+     }
