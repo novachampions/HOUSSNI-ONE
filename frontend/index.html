@@ -22,35 +22,99 @@
 <header class="topbar"><a class="brand" href="#" id="homeLink"><span class="brand-mark">H<span>▶</span></span><span>HOUSSNI <b>ONE</b></span></a><div class="top-actions"><button class="icon-btn" id="openLogin">♙</button></div></header>
 
 <main>
+
 <section class="screen active" id="homeScreen">
-  <div class="search-box">
-  <span>⌕</span>
-  <input
-    type="search"
-    id="globalSearch"
-    placeholder="Rechercher un film, une série, une chaîne..."
-    autocomplete="off"
-  >
-  <button id="searchBtn">RECHERCHER</button>
-</div>
-<div id="searchResults" class="search-results"></div>
-<section class="hero" id="home"><div class="hero-shade"></div><div class="hero-content">
-<p class="eyebrow"><span class="live-dot"></span> HOUSSNI ONE ORIGINAL</p><h1>THE NIGHT<br><em>RUNNER</em></h1>
-<p class="hero-copy">Une nouvelle aventure commence. Découvrez une sélection pensée pour vos soirées cinéma.</p>
-<div class="hero-meta"><span>2026</span><span class="rating">★ 9.2</span><span>Action · Thriller</span></div>
-<div class="hero-buttons"><button class="btn btn-gold" data-msg="Le lecteur sera connecté après la configuration du serveur.">▶ &nbsp; Regarder</button><button class="btn btn-glass" data-msg="Connectez-vous pour gérer votre liste.">＋ Ma liste</button></div>
-</div><div class="hero-pagination"><i class="active"></i><i></i><i></i></div></section>
-<section class="quick-cats">
-<button class="cat active" data-section="homeScreen">✦ Pour vous</button>
-<button class="cat" data-section="liveScreen">◉ Live TV</button>
-<button class="cat" data-section="filmsScreen">▣ Films</button>
-<button class="cat" data-section="seriesScreen">▤ Séries</button>
-<button class="cat" data-section="sportsScreen">⚽ Sports</button>
+
+  <div class="home-intro">
+    <div class="home-intro-pattern"></div>
+    <div class="home-intro-content">
+      <span class="home-kicker">✦ عالم الترفيه بين يديك</span>
+      <h1>مرحبا بك في<br><em>HOUSSNI ONE</em></h1>
+      <p>اكتشف عالماً من الأفلام والمسلسلات والقنوات والرياضة، بتجربة تجمع الأصالة والحداثة.</p>
+      <div class="home-intro-actions">
+        <button class="cat home-main-btn" data-section="filmsScreen">اكتشف الأفلام <span>←</span></button>
+        <button class="cat home-secondary-btn" data-section="liveScreen">القنوات المباشرة</button>
+      </div>
+    </div>
+    <div class="home-arch-decoration">H</div>
+    <div class="home-ornament">✧</div>
+  </div>
+
+  <div class="home-search-area">
+    <div class="home-section-label">
+      <span>اكتشف محتواك</span>
+      <small>SEARCH & DISCOVER</small>
+    </div>
+    <div class="search-box">
+      <span>⌕</span>
+      <input type="search" id="globalSearch"
+        placeholder="ابحث عن فيلم، مسلسل أو قناة..."
+        autocomplete="off">
+      <button id="searchBtn">بحث</button>
+    </div>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+
+  <section class="home-categories">
+    <div class="home-heading">
+      <div>
+        <span class="home-overline">تصفح حسب اهتمامك</span>
+        <h2>عالمك الترفيهي</h2>
+      </div>
+      <span class="home-heading-mark">✧</span>
+    </div>
+
+    <div class="home-category-grid">
+      <button class="home-category-card home-live" data-section="liveScreen">
+        <span class="home-category-icon">◉</span>
+        <span class="home-category-title">البث المباشر</span>
+        <small>قنواتك المفضلة</small>
+        <b>←</b>
+      </button>
+
+      <button class="home-category-card home-movies" data-section="filmsScreen">
+        <span class="home-category-icon">▣</span>
+        <span class="home-category-title">الأفلام</span>
+        <small>عالم السينما</small>
+        <b>←</b>
+      </button>
+
+      <button class="home-category-card home-series" data-section="seriesScreen">
+        <span class="home-category-icon">▤</span>
+        <span class="home-category-title">المسلسلات</span>
+        <small>حكايات لا تنتهي</small>
+        <b>←</b>
+      </button>
+
+      <button class="home-category-card home-sports" data-section="sportsScreen">
+        <span class="home-category-icon">⚽</span>
+        <span class="home-category-title">الرياضة</span>
+        <small>المباريات والنتائج</small>
+        <b>←</b>
+      </button>
+    </div>
+  </section>
+
+  <section class="home-editorial">
+    <div class="home-editorial-text">
+      <span class="home-overline">HOUSSNI ONE EXPERIENCE</span>
+      <h2>أكثر من مجرد مشاهدة.</h2>
+      <p>مساحتك الخاصة للاستمتاع بالمحتوى الذي تحبه، في مكان واحد.</p>
+    </div>
+    <div class="home-editorial-seal">HO<br>ONE</div>
+  </section>
+
+  <section class="home-bottom-note">
+    <span>✧</span>
+    <div>
+      <b>HOUSSNI ONE</b>
+      <small>THE HOME OF ENTERTAINMENT</small>
+    </div>
+    <span>✧</span>
+  </section>
+
 </section>
-<section class="section"><div class="section-head"><div><p class="eyebrow">SÉLECTION HOUSSNI ONE</p><h2>Tendances du moment</h2></div></div>
-<div class="poster-row"><article class="poster-card"><div class="poster art-1"></div><b>Last Horizon</b><small>Film · Action</small></article><article class="poster-card"><div class="poster art-2"></div><b>Dark Code</b><small>Série · Suspense</small></article><article class="poster-card"><div class="poster art-3"></div><b>Golden Hour</b><small>Film · Drame</small></article><article class="poster-card"><div class="poster art-4"></div><b>Beyond Earth</b><small>Série · Sci-fi</small></article></div></section>
-<section class="section"><div class="feature-strip"><div class="feature-icon">◉</div><div><b>Vos chaînes préférées</b><small>Actualités, divertissement et plus encore</small></div><span class="gold-arrow">›</span></div></section>
-</section>
+  
 
   
 <section class="screen" id="liveScreen">
