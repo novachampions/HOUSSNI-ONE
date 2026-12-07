@@ -206,6 +206,10 @@ if (video.hlsInstance) {
   video.hlsInstance.destroy();
   video.hlsInstance = null;
 }
+      if (video.mpegtsPlayer) {
+  video.mpegtsPlayer.destroy();
+  video.mpegtsPlayer = null;
+      }
 
 show('playerScreen');
 
