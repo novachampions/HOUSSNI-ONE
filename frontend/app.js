@@ -359,49 +359,46 @@ async function loadXtreamList(action, targetId, categoryId = null) {
     return;
   }
 
-  container.innerHTML = data.map(item => {
-    const name = escapeHTML(
-      item.name || item.stream_name || item.title || 'Sans titre'
-    );
-
-    const image = item.stream_icon ||
-      item.stream_icon_url ||
-      item.logo ||
-      item.icon ||
-      item.cover ||
-      item.movie_image ||
-      item.backdrop_path ||
-      '';
-
     const isLive = action === 'live';
-    const isMovie = action === 'movies';
+  const isMovie = action === 'movies';
+
+  container.innerHTML = data.map(item => {
+    const rawName = item.name || item.stream_name || item.title || 'Sans titre';
+    const name = escapeHTML(rawName);
+    const image = item.stream_icon || item.stream_icon_url ||
+      item.logo || item.icon || item.cover ||
+      item.movie_image || item.backdrop_path || item.cover_big || '';
     const streamId = item.stream_id;
-    const extension = item.container_extension ||
-      (isLive ? 'ts' : 'mp4');
+    const extension = item.container_extension || (isLive ? 'ts' : 'mp4');
+    const category = item.category_name ||
+      (isLive ? 'قناة مباشرة' : isMovie ? 'فيلم' : 'مسلسل');
 
     return `
-      <div class="admin-section">
-        ${image ? `
-          <img
-            src="${escapeHTML(image)}"
-            alt="${name}"
-            style="width:100%;height:110px;object-fit:contain;background:#171717;padding:8px;border-radius:12px"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('no-image');"
-          >
-        ` : ''}
-        <b>${name}</b>
-        ${(isLive || isMovie) && streamId ? `
-          <button
-            type="button"
-            class="vlc-play-btn"
-            data-stream-id="${escapeHTML(String(streamId))}"
-            data-extension="${escapeHTML(String(extension))}"
-            data-content-type="${isLive ? 'live' : 'movie'}"
-          >▶ مشاهدة على VLC</button>
-        ` : ''}
-      </div>
+      <article class="media-card ${isLive ? 'media-card-channel' : 'media-card-poster'}">
+        <div class="media-card-art">
+          ${image ? `
+            <img class="${isLive ? 'media-channel-logo' : 'media-poster-image'}"
+              src="${escapeHTML(String(image))}"
+              alt="${name}"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              onerror="this.onerror=null;this.style.display='none';this.closest('.media-card-art').classList.add('media-no-image')">
+          ` : '<span class="media-image-fallback">HOUSSNI ONE</span>'}
+          <span class="media-type-tag">${escapeHTML(category)}</span>
+        </div>
+
+        <div class="media-card-info">
+          <h3>${name}</h3>
+          ${(isLive || isMovie) && streamId ? `
+            <button type="button" class="vlc-play-btn"
+              data-stream-id="${escapeHTML(String(streamId))}"
+              data-extension="${escapeHTML(String(extension))}"
+              data-content-type="${isLive ? 'live' : 'movie'}">
+              ▶ مشاهدة على VLC
+            </button>
+          ` : '<span class="media-open-label">اكتشف التفاصيل</span>'}
+        </div>
+      </article>
     `;
   }).join('');
 
