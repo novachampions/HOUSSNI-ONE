@@ -103,6 +103,7 @@ async function loadXtreamCategories(targetId, type) {
   });
 }
 
+
 async function loadXtreamList(action, targetId, categoryId = null) {
   const container = document.getElementById(targetId);
   if (!container) return;
@@ -136,7 +137,7 @@ async function loadXtreamList(action, targetId, categoryId = null) {
       '';
 
     const isLive = action === 'live';
-const isMovie = action === 'movies';
+    const isMovie = action === 'movies';
     const streamId = item.stream_id;
     const extension = item.container_extension ||
       (isLive ? 'ts' : 'mp4');
@@ -155,127 +156,73 @@ const isMovie = action === 'movies';
         ` : ''}
         <b>${name}</b>
         ${(isLive || isMovie) && streamId ? `
-  <button
-    type="button"
-    class="internal-play-btn"
-    data-stream-id="${escapeHTML(String(streamId))}"
-    data-extension="${escapeHTML(String(extension))}"
-    data-content-type="${isLive ? 'live' : 'movie'}"
-    data-title="${name}"
-  >▶ مشاهدة الآن</button>
-` : ''}
+          <button
+            type="button"
+            class="vlc-play-btn"
+            data-stream-id="${escapeHTML(String(streamId))}"
+            data-extension="${escapeHTML(String(extension))}"
+            data-content-type="${isLive ? 'live' : 'movie'}"
+          >▶ مشاهدة على VLC</button>
+        ` : ''}
       </div>
     `;
   }).join('');
 
-  container.querySelectorAll('.internal-play-btn').forEach(button => {
-  button.addEventListener('click', async () => {
-    const streamId = button.dataset.streamId;
-    const extension = button.dataset.extension;
-    const contentType = button.dataset.contentType;
-    const title = button.dataset.title;
+  container.querySelectorAll('.vlc-play-btn').forEach(button => {
+    button.addEventListener('click', async () => {
+      const streamId = button.dataset.streamId;
+      const extension = button.dataset.extension;
+      const contentType = button.dataset.contentType;
 
-    button.disabled = true;
-    button.textContent = 'جاري التحضير...';
+      button.disabled = true;
+      button.textContent = 'جاري فتح VLC...';
 
-    try {
-      const result = await xtreamRequest('play', null, {
-        streamId,
-        contentType,
-        extension
-      });
+      try {
+        const result = await xtreamRequest('play', null, {
+          streamId,
+          contentType,
+          extension
+        });
 
-      if (!result || !result.url) {
-        note('تعذر الحصول على رابط التشغيل.');
-        return;
+        if (!result || !result.url) {
+          note('تعذر الحصول على رابط التشغيل.');
+          return;
+        }
+
+        const url = result.url;
+        const userAgent = navigator.userAgent || '';
+
+        const isIOS =
+          /iPhone|iPad|iPod/i.test(userAgent) ||
+          (navigator.platform === 'MacIntel' &&
+           navigator.maxTouchPoints > 1);
+
+        const isAndroid = /Android/i.test(userAgent);
+
+        if (isIOS) {
+          window.location.href =
+            'vlc-x-callback://x-callback-url/stream?url=' +
+            encodeURIComponent(url);
+        } else if (isAndroid) {
+          const scheme = url.startsWith('https://') ? 'https' : 'http';
+          const address = url.replace(/^https?:\/\//, '');
+
+          window.location.href =
+            `intent://${address}#Intent;scheme=${scheme};package=org.videolan.vlc;type=video/*;end`;
+        } else {
+          note('التشغيل عبر VLC متاح على Android و iPhone.');
+        }
+
+      } catch (error) {
+        note('وقع خطأ أثناء فتح VLC.');
+      } finally {
+        button.disabled = false;
+        button.textContent = '▶ مشاهدة على VLC';
       }
-
-      const video = document.getElementById('internalVideo');
-      const playerTitle = document.getElementById('playerTitle');
-
-      if (!video || !playerTitle) {
-        note('المشغل غير موجود.');
-        return;
-      }
-
-      playerTitle.textContent = title;
-
-video.pause();
-
-if (video.hlsInstance) {
-  video.hlsInstance.destroy();
-  video.hlsInstance = null;
-}
-      if (video.mpegtsPlayer) {
-  video.mpegtsPlayer.destroy();
-  video.mpegtsPlayer = null;
-      }
-
-show('playerScreen');
-if (
-  (extension === 'ts' || result.url.includes('.ts')) &&
-  window.mpegts &&
-  mpegts.isSupported()
-) {
-  console.log('MPEGTS supported:', mpegts.isSupported());
-console.log('Stream URL:', result.url);
-  const player = mpegts.createPlayer({
-    type: 'mpegts',
-    url: result.url,
-    isLive: contentType === 'live'
-  });
-
-  video.mpegtsPlayer = player;
-  player.attachMediaElement(video);
-  player.load();
-player.on(mpegts.Events.ERROR, (type, detail, info) => {
-  console.error('MPEGTS ERROR:', type, detail, info);
-  note('خطأ في تشغيل القناة: ' + detail);
-});
-  
-  player.play().catch(() => {
-    note('اضغط على زر التشغيل داخل المشغل.');
-  });
-
-} else
-      
-if (result.url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
-  const hls = new Hls();
-  video.hlsInstance = hls;
-
-  hls.loadSource(result.url);
-  hls.attachMedia(video);
-
-  hls.on(Hls.Events.MANIFEST_PARSED, () => {
-    video.play().catch(() => {
-      note('اضغط على زر التشغيل داخل المشغل.');
     });
   });
-
-  hls.on(Hls.Events.ERROR, (event, data) => {
-    if (data.fatal) {
-      note('تعذر تشغيل البث. تحقق من صيغة الرابط.');
-    }
-  });
-
-} else {
-  video.src = result.url;
-  video.load();
-
-  video.play().catch(() => {
-    note('اضغط على زر التشغيل داخل المشغل.');
-  });
-}
-
-    } catch (error) {
-      note('وقع خطأ أثناء التشغيل.');
-    } finally {
-      button.disabled = false;
-      button.textContent = '▶ مشاهدة الآن';
-    }
-  });
-});
-}
+  }
+        
 
 // HOUSSNI ONE - GLOBAL SEARCH
 let searchCache = null;
