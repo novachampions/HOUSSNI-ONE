@@ -217,6 +217,8 @@ if (
   window.mpegts &&
   mpegts.isSupported()
 ) {
+  console.log('MPEGTS supported:', mpegts.isSupported());
+console.log('Stream URL:', result.url);
   const player = mpegts.createPlayer({
     type: 'mpegts',
     url: result.url,
