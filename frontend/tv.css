@@ -1,0 +1,424 @@
+
+/* =====================================
+   HOUSSNI ONE TV — ANDROID TV EDITION
+   Moroccan Green / Copper / Ivory
+===================================== */
+
+:root {
+  --tv-focus: #f0cf9a;
+}
+
+html, body {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  padding-bottom: 100px;
+  font-size: 18px;
+}
+
+.topbar {
+  height: 82px;
+  padding: 0 5vw;
+}
+
+.brand {
+  font-size: 23px;
+  gap: 16px;
+}
+
+.brand-mark {
+  width: 52px;
+  height: 52px;
+  font-size: 31px;
+}
+
+.icon-btn, .profile {
+  width: 54px;
+  height: 54px;
+  font-size: 25px;
+}
+
+main {
+  width: 92%;
+  max-width: 1600px;
+  margin: auto;
+}
+
+/* HOME */
+
+.home-intro {
+  min-height: 480px;
+  margin: 28px 0;
+  padding: 65px 7%;
+  border-radius: 170px 170px 22px 22px / 115px 115px 22px 22px;
+}
+
+.home-intro-content {
+  max-width: 850px;
+}
+
+.home-kicker {
+  font-size: 18px;
+}
+
+.home-intro h1 {
+  font-size: clamp(55px, 5vw, 85px);
+  margin: 25px 0;
+}
+
+.home-intro-content p {
+  max-width: 720px;
+  font-size: 22px;
+  line-height: 1.8;
+}
+
+.home-intro-actions {
+  gap: 20px;
+}
+
+.home-intro-actions .cat {
+  min-height: 68px;
+  padding: 0 30px;
+  font-size: 19px;
+}
+
+.home-search-area,
+.home-categories,
+.home-editorial,
+.home-bottom-note {
+  margin-top: 42px;
+  margin-bottom: 42px;
+}
+
+.home-section-label span,
+.home-heading h2 {
+  font-size: 30px;
+}
+
+.home-section-label small,
+.home-overline {
+  font-size: 15px;
+}
+
+.search-box {
+  min-height: 72px;
+  padding: 10px 20px;
+}
+
+.search-box input {
+  font-size: 21px;
+}
+
+.search-box button {
+  padding: 16px 28px;
+  font-size: 17px;
+}
+
+.home-category-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.home-category-card {
+  min-height: 220px;
+  padding: 28px;
+  border-radius: 18px;
+}
+
+.home-category-icon {
+  font-size: 42px;
+}
+
+.home-category-title {
+  font-size: 24px;
+}
+
+.home-category-card small {
+  font-size: 16px;
+}
+
+.home-category-card b {
+  font-size: 27px;
+}
+
+.home-editorial {
+  min-height: 220px;
+  padding: 38px 45px;
+}
+
+.home-editorial-text h2 {
+  font-size: 32px;
+}
+
+.home-editorial-text p {
+  font-size: 19px;
+}
+
+.home-editorial-seal {
+  width: 110px;
+  height: 110px;
+  font-size: 23px;
+}
+
+/* LIVE / FILMS / SERIES */
+
+.admin-shell {
+  padding: 40px 10px 80px;
+}
+
+.admin-shell > h1,
+.media-heading h1,
+#seriesHome > h1 {
+  font-size: 38px;
+}
+
+.admin-shell > p,
+.media-heading p {
+  font-size: 18px;
+}
+
+.categories-list {
+  gap: 16px;
+  padding: 18px 0 25px;
+}
+
+.categories-list .cat,
+.cat {
+  min-height: 52px;
+  padding: 14px 24px;
+  font-size: 17px;
+}
+
+#liveChannels,
+#filmsList,
+#seriesList,
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.media-card {
+  min-width: 0;
+  border-radius: 16px;
+}
+
+.media-card-art {
+  min-height: 230px;
+}
+
+.media-card-info {
+  padding: 16px;
+}
+
+.media-card-info h3 {
+  font-size: 19px;
+}
+
+.media-type-tag {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+.media-card-info button {
+  min-height: 52px;
+  padding: 12px 20px;
+  font-size: 16px;
+}
+
+.media-heading > span {
+  font-size: 15px;
+}
+
+.media-heading h1 {
+  margin: 10px 0;
+}
+
+.media-toolbar h2 {
+  font-size: 26px;
+}
+
+.media-toolbar span {
+  font-size: 16px;
+}
+
+/* SERIES DETAILS */
+
+#seriesDetails > h2 {
+  font-size: 27px;
+}
+
+#seriesInfo .series-detail-cover {
+  max-width: 210px;
+}
+
+#seriesInfo h2 {
+  font-size: 34px;
+}
+
+#seriesInfo p {
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+#seriesEpisodes {
+  display: grid;
+  gap: 18px;
+}
+
+/* SPORTS */
+
+.sport-navigation {
+  gap: 16px;
+}
+
+.sport-tab {
+  min-height: 60px;
+  padding: 15px 26px;
+  font-size: 18px;
+}
+
+.sport-shell h2 {
+  font-size: 27px;
+}
+
+.sport-match-card,
+.sport-league-group,
+.admin-section {
+  padding: 22px;
+  border-radius: 14px;
+}
+
+.sport-team b,
+.sport-score strong {
+  font-size: 22px;
+}
+
+/* LOGIN / ADMIN */
+
+.auth-wrap {
+  min-height: calc(100vh - 180px);
+}
+
+.auth-card,
+.admin-card {
+  max-width: 650px;
+  padding: 38px;
+  border-radius: 18px;
+}
+
+.auth-card h1,
+.admin-card h1 {
+  font-size: 34px;
+}
+
+.field span,
+.sub {
+  font-size: 16px;
+}
+
+.field input,
+.field select {
+  min-height: 58px;
+  font-size: 18px;
+}
+
+.primary,
+.logout,
+.admin-menu button {
+  min-height: 58px;
+  font-size: 17px;
+}
+
+.admin-menu {
+  gap: 18px;
+}
+
+.admin-menu button {
+  padding: 22px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 82px;
+  padding: 8px 6vw;
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  z-index: 100;
+  background: rgba(4, 20, 16, .97);
+  border-top: 1px solid var(--line);
+}
+
+.nav-item {
+  min-width: 150px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border-radius: 12px;
+}
+
+.nav-item span {
+  font-size: 25px;
+}
+
+.nav-item small {
+  font-size: 16px;
+}
+
+/* REMOTE CONTROL FOCUS */
+
+button:focus,
+a:focus,
+input:focus,
+select:focus,
+[tabindex]:focus {
+  outline: 4px solid var(--tv-focus) !important;
+  outline-offset: 5px !important;
+  box-shadow: 0 0 0 8px rgba(237, 201, 157, .18),
+              0 12px 32px rgba(0, 0, 0, .45) !important;
+  transform: scale(1.045);
+  z-index: 5;
+}
+
+.media-card:focus-within {
+  border-color: var(--tv-focus);
+}
+
+/* WIDE TV SCREENS */
+
+@media (min-width: 1500px) {
+  #liveChannels,
+  #filmsList,
+  #seriesList,
+  .media-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .media-card-art {
+    min-height: 270px;
+  }
+}
+
+@media (max-width: 1000px) {
+  #liveChannels,
+  #filmsList,
+  #seriesList,
+  .media-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .home-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
