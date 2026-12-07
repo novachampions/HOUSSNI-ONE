@@ -154,14 +154,16 @@ const isMovie = action === 'movies';
           >
         ` : ''}
         <b>${name}</b>
-        ${isLive && streamId ? `
-          <button
-            type="button"
-            class="vlc-play-btn"
-            data-stream-id="${escapeHTML(String(streamId))}"
-            data-extension="${escapeHTML(String(extension))}"
-          >▶ تشغيل على VLC</button>
-        ` : ''}
+        ${(isLive || isMovie) && streamId ? `
+  <button
+    type="button"
+    class="internal-play-btn"
+    data-stream-id="${escapeHTML(String(streamId))}"
+    data-extension="${escapeHTML(String(extension))}"
+    data-content-type="${isLive ? 'live' : 'movie'}"
+    data-title="${name}"
+  >▶ مشاهدة الآن</button>
+` : ''}
       </div>
     `;
   }).join('');
