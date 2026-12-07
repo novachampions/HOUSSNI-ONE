@@ -1170,3 +1170,364 @@ img { max-width: 100%; }
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   }
      }
+
+
+/* ===================================
+   HOUSSNI ONE — MOROCCAN HOMEPAGE
+=================================== */
+
+#homeScreen {
+  background: #0b120e;
+  color: #f3ead8;
+  padding-bottom: 35px;
+  overflow: hidden;
+}
+
+.home-intro {
+  position: relative;
+  min-height: 430px;
+  padding: 65px 25px 45px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 90% 15%, rgba(184,133,65,.24), transparent 42%),
+    linear-gradient(130deg,#17291f 0%,#0c1711 58%,#10150f 100%);
+  border-bottom: 1px solid rgba(202,161,94,.35);
+}
+
+.home-intro-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: .13;
+  background-image:
+    linear-gradient(30deg, transparent 46%, #d1aa6c 47%, transparent 49%),
+    linear-gradient(150deg, transparent 46%, #d1aa6c 47%, transparent 49%);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to left, black, transparent 85%);
+}
+
+.home-intro-content {
+  position: relative;
+  z-index: 2;
+  max-width: 530px;
+}
+
+.home-kicker,
+.home-overline {
+  color: #d5ae70;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.home-intro h1 {
+  margin: 23px 0 14px;
+  font-size: clamp(34px, 9vw, 53px);
+  line-height: 1.35;
+  font-weight: 900;
+}
+
+.home-intro h1 em {
+  color: #d8b477;
+  font-style: normal;
+  letter-spacing: 1px;
+}
+
+.home-intro-content > p {
+  max-width: 390px;
+  color: #c4c9bf;
+  font-size: 13px;
+  line-height: 2;
+  margin-bottom: 25px;
+}
+
+.home-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.home-intro-actions .cat {
+  min-height: 43px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.home-main-btn {
+  background: #c69a5b !important;
+  color: #15190f !important;
+  border: 1px solid #e0bd83 !important;
+}
+
+.home-main-btn span {
+  margin-right: 10px;
+}
+
+.home-secondary-btn {
+  background: rgba(255,255,255,.05) !important;
+  color: #eee4d1 !important;
+  border: 1px solid rgba(218,185,128,.45) !important;
+}
+
+.home-arch-decoration {
+  position: absolute;
+  left: -35px;
+  bottom: -115px;
+  width: 240px;
+  height: 330px;
+  border: 2px solid rgba(208,169,111,.18);
+  border-radius: 120px 120px 0 0;
+  display: grid;
+  place-items: center;
+  color: rgba(208,169,111,.10);
+  font-size: 180px;
+  font-weight: 900;
+}
+
+.home-ornament {
+  position: absolute;
+  left: 35px;
+  top: 35px;
+  color: rgba(220,183,123,.45);
+  font-size: 35px;
+}
+
+.home-search-area,
+.home-categories,
+.home-editorial,
+.home-bottom-note {
+  margin: 30px 18px;
+}
+
+.home-section-label,
+.home-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.home-section-label > span {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.home-section-label small {
+  color: #9c895f;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+#homeScreen .search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 5px 8px 5px 15px;
+  background: #17221b;
+  border: 1px solid rgba(208,169,111,.3);
+  border-radius: 12px;
+}
+
+#homeScreen .search-box input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #f5ead6;
+  font-size: 12px;
+}
+
+#homeScreen .search-box button {
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #bd9255;
+  color: #17160f;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.home-heading {
+  margin-bottom: 18px;
+}
+
+.home-heading h2 {
+  margin: 7px 0 0;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.home-heading-mark {
+  color: #c49a60;
+  font-size: 27px;
+}
+
+.home-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+}
+
+.home-category-card {
+  position: relative;
+  min-height: 155px;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: right;
+  overflow: hidden;
+  border-radius: 13px;
+  border: 1px solid rgba(208,169,111,.24);
+  background: linear-gradient(145deg,#1b3024,#101a13);
+  color: #f4ead8;
+  cursor: pointer;
+}
+
+.home-category-card::after {
+  content: "";
+  position: absolute;
+  width: 105px;
+  height: 105px;
+  left: -25px;
+  top: -28px;
+  border: 1px solid rgba(216,180,119,.18);
+  transform: rotate(45deg);
+  border-radius: 18px;
+}
+
+.home-category-icon {
+  position: absolute;
+  top: 16px;
+  right: 17px;
+  font-size: 27px;
+  color: #d3ad72;
+}
+
+.home-category-title {
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 5px;
+}
+
+.home-category-card small {
+  color: #aeb9ad;
+  font-size: 10px;
+}
+
+.home-category-card b {
+  position: absolute;
+  left: 16px;
+  bottom: 17px;
+  color: #d5ae70;
+  font-size: 18px;
+}
+
+.home-movies {
+  background: linear-gradient(145deg,#33291d,#17150f);
+}
+
+.home-series {
+  background: linear-gradient(145deg,#26302c,#121b17);
+}
+
+.home-sports {
+  background: linear-gradient(145deg,#292d1c,#14190f);
+}
+
+.home-editorial {
+  min-height: 170px;
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border: 1px solid rgba(205,164,103,.35);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(192,147,83,.16),transparent 45%),
+    #142119;
+}
+
+.home-editorial-text h2 {
+  margin: 12px 0 8px;
+  font-size: 21px;
+}
+
+.home-editorial-text p {
+  margin: 0;
+  max-width: 240px;
+  color: #b9c1b8;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.home-editorial-seal {
+  flex-shrink: 0;
+  width: 75px;
+  height: 75px;
+  border: 1px solid #b98e55;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #d5b27c;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.1;
+  box-shadow: 0 0 0 6px rgba(190,146,84,.07);
+}
+
+.home-bottom-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  color: #c6a16a;
+  text-align: center;
+}
+
+.home-bottom-note div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.home-bottom-note b {
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.home-bottom-note small {
+  color: #8e978e;
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+@media(min-width:700px) {
+  .home-intro {
+    min-height: 490px;
+    padding-left: 8%;
+  }
+
+  .home-category-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  .home-search-area,
+  .home-categories,
+  .home-editorial,
+  .home-bottom-note {
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+   }
+                    
