@@ -80,37 +80,148 @@ function getSportToday() {
   return d.toISOString().slice(0, 10);
 }
 
+
 function renderSportMatches(matches, targetId) {
   const container = document.getElementById(targetId);
   if (!container) return;
 
   if (!Array.isArray(matches) || matches.length === 0) {
-    container.innerHTML = '<p>لا توجد مباريات في هذا الوقت.</p>';
+    container.innerHTML = `
+      <div class="sport-empty">
+        <span>⚽</span>
+        <p>لا توجد مباريات متاحة حالياً</p>
+      </div>
+    `;
     return;
   }
 
-  container.innerHTML = matches.map(match => {
-    const home = escapeHTML(match.home_team || 'Home');
-    const away = escapeHTML(match.away_team || 'Away');
-    const league = escapeHTML(match.league_name || '');
-    const status = escapeHTML(match.minute || match.status || '');
-    const homeScore = match.home_score ?? '-';
-    const awayScore = match.away_score ?? '-';
-    const time = escapeHTML(match.datetime || match.date || '');
+  const getLogo = (match, side) => {
+    const team = match[side] || {};
+    return (
+      match[side + '_logo_url'] ||
+      match[side + '_logo'] ||
+      team.logo ||
+      team.logo_url ||
+      team.image ||
+      ''
+    );
+  };
+
+  const getName = (match, side) => {
+    const team = match[side] || {};
+    return (
+      team.name ||
+      match[side + '_team'] ||
+      match[side + '_name'] ||
+      'غير معروف'
+    );
+  };
+
+  const getScore = (match, side) => {
+    const team = match[side] || {};
+    return (
+      team.score ??
+      match[side + '_score'] ??
+      '-'
+    );
+  };
+
+  const grouped = {};
+
+  matches.forEach(match => {
+    const league =
+      match.league_name ||
+      match.league?.name ||
+      match.competition?.name ||
+      'مباريات كرة القدم';
+
+    if (!grouped[league]) grouped[league] = [];
+    grouped[league].push(match);
+  });
+
+  const imageHTML = (url, name) => {
+    if (!url) {
+      return `<div class="sport-team-logo sport-logo-placeholder">⚽</div>`;
+    }
 
     return `
-      <div class="admin-section sport-match-card">
-        <small>${league}</small>
-        <div class="sport-match-teams">
-          <b>${home}</b>
-          <strong>${homeScore} - ${awayScore}</strong>
-          <b>${away}</b>
-        </div>
-        <small>${status} ${time}</small>
-      </div>
+      <img
+        class="sport-team-logo"
+        src="${escapeHTML(String(url))}"
+        alt="${escapeHTML(name)}"
+        loading="lazy"
+        onerror="this.onerror=null;this.outerHTML='<div class=&quot;sport-team-logo sport-logo-placeholder&quot;>⚽</div>'"
+      >
     `;
-  }).join('');
+  };
+
+  container.innerHTML = Object.entries(grouped).map(([league, games]) => `
+    <div class="sport-league-group">
+      <div class="sport-league-header">
+        <span>🏆</span>
+        <b>${escapeHTML(league)}</b>
+        <small>${games.length} مباريات</small>
+      </div>
+
+      ${games.map(match => {
+        const home = getName(match, 'home');
+        const away = getName(match, 'away');
+        const homeLogo = getLogo(match, 'home');
+        const awayLogo = getLogo(match, 'away');
+
+        const homeScore = getScore(match, 'home');
+        const awayScore = getScore(match, 'away');
+
+        const status = String(match.status || '').toUpperCase();
+        const isLive = status === 'LIVE';
+
+        const date = match.datetime || match.date || '';
+        const time = date
+          ? new Date(date).toLocaleTimeString('fr-FR', {
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '';
+
+        const statusText = isLive
+          ? '● مباشر'
+          : status === 'FINISHED'
+            ? 'انتهت'
+            : time || 'لم تبدأ';
+
+        return `
+          <div class="sport-match-card">
+
+            <div class="sport-match-status ${isLive ? 'is-live' : ''}">
+              ${statusText}
+            </div>
+
+            <div class="sport-match-content">
+
+              <div class="sport-team">
+                ${imageHTML(homeLogo, home)}
+                <b>${escapeHTML(home)}</b>
+              </div>
+
+              <div class="sport-score">
+                <strong>${escapeHTML(String(homeScore))}</strong>
+                <span>:</span>
+                <strong>${escapeHTML(String(awayScore))}</strong>
+              </div>
+
+              <div class="sport-team">
+                ${imageHTML(awayLogo, away)}
+                <b>${escapeHTML(away)}</b>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `).join('');
 }
+
 
 async function loadSportFixtures(date, targetId) {
   const container = document.getElementById(targetId);
