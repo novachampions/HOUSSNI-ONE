@@ -212,7 +212,27 @@ if (video.hlsInstance) {
       }
 
 show('playerScreen');
+if (
+  (extension === 'ts' || result.url.includes('.ts')) &&
+  window.mpegts &&
+  mpegts.isSupported()
+) {
+  const player = mpegts.createPlayer({
+    type: 'mpegts',
+    url: result.url,
+    isLive: contentType === 'live'
+  });
 
+  video.mpegtsPlayer = player;
+  player.attachMediaElement(video);
+  player.load();
+
+  player.play().catch(() => {
+    note('اضغط على زر التشغيل داخل المشغل.');
+  });
+
+} else
+      
 if (result.url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
   const hls = new Hls();
   video.hlsInstance = hls;
