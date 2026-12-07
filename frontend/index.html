@@ -91,13 +91,59 @@
   </div>
 </section>
 
+
 <section class="screen" id="sportsScreen">
-  <div class="admin-shell">
-    <h1>⚽ Sports</h1>
-    <p>Chaînes sportives</p>
-    <div id="sportsChannels"></div>
+  <div class="admin-shell sport-shell">
+
+    <div class="media-heading">
+      <span>HOUSSNI ONE FOOTBALL</span>
+      <h1>⚽ Football Center</h1>
+      <p>Live scores, résultats et classements</p>
+    </div>
+
+    <div class="sport-navigation">
+      <button class="sport-tab active" data-sport-view="live">🔴 Direct</button>
+      <button class="sport-tab" data-sport-view="fixtures">📅 Matchs</button>
+      <button class="sport-tab" data-sport-view="leagues">🏆 Ligues</button>
+      <button class="sport-tab" data-sport-view="standings">📊 Classement</button>
+    </div>
+
+    <div id="sportLiveView" class="sport-view">
+      <h2>🔴 Matchs en direct</h2>
+      <div id="sportLiveList">
+        <p>Chargement des matchs...</p>
+      </div>
+    </div>
+
+    <div id="sportFixturesView" class="sport-view" style="display:none">
+      <h2>📅 Calendrier des matchs</h2>
+      <div class="sport-date-filter">
+        <input type="date" id="sportDate">
+        <button id="sportRefreshBtn">Afficher</button>
+      </div>
+      <div id="sportFixturesList"></div>
+    </div>
+
+    <div id="sportLeaguesView" class="sport-view" style="display:none">
+      <h2>🏆 Toutes les ligues</h2>
+      <div id="sportLeaguesList">
+        <p>Chargement des ligues...</p>
+      </div>
+    </div>
+
+    <div id="sportStandingsView" class="sport-view" style="display:none">
+      <h2>📊 Classement</h2>
+      <select id="sportLeagueSelect">
+        <option value="">Choisir une ligue</option>
+      </select>
+      <div id="sportStandingsList"></div>
+    </div>
+
+    <div id="sportMatchDetails" style="display:none"></div>
+
   </div>
 </section>
+
   
 <section class="screen" id="authScreen"><div class="auth-wrap"><div class="auth-card">
 <div class="auth-logo">HOUSSNI ONE<span>THE HOME OF ENTERTAINMENT</span></div>
