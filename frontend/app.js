@@ -1241,3 +1241,30 @@ function safeSportText(value) {
   return escapeHTML(String(value ?? ''));
 }
 
+// HOUSSNI ONE - ANDROID TV REMOTE OK BUTTON
+document.addEventListener('keydown', function (event) {
+  const isOK =
+    event.key === 'Enter' ||
+    event.key === 'NumpadEnter' ||
+    event.key === ' ' ||
+    event.key === 'Select' ||
+    event.key === 'DPAD_CENTER' ||
+    event.keyCode === 23 ||
+    event.keyCode === 66;
+
+  if (!isOK || event.repeat) return;
+
+  const el = document.activeElement;
+
+  if (!el || el === document.body) return;
+
+  if (
+    el.matches(
+      'button, a[href], [role="button"], [tabindex]:not([tabindex="-1"])'
+    )
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    el.click();
+  }
+});
