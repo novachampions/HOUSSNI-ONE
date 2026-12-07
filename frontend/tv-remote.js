@@ -1,30 +1,45 @@
 (function () {
   'use strict';
 
-  const selector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const selector = [
+    'button:not([disabled])',
+    'a[href]',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    '[role="button"]',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(',');
 
   function visible(el) {
-    return !!(
-      el &&
-      el.getClientRects().length &&
-      getComputedStyle(el).visibility !== 'hidden' &&
-      el.offsetParent !== null
-    );
+    if (!el || !el.isConnected) return false;
+    const style = getComputedStyle(el);
+    return el.getClientRects().length > 0 &&
+      style.display !== 'none' &&
+      style.visibility !== 'hidden' &&
+      el.getAttribute('aria-hidden') !== 'true';
   }
 
   function items() {
-    return Array.from(document.querySelectorAll(selector)).filter(visible);
+    return [...document.querySelectorAll(selector)]
+      .filter(visible);
+  }
+
+  function activeScreen() {
+    return document.querySelector('.screen.active') ||
+      document.querySelector('main') ||
+      document.body;
   }
 
   function focusFirst() {
-    const screen = document.querySelector('.screen.active');
+    const screen = activeScreen();
     const list = items().filter(el =>
-      !screen || screen.contains(el) || el.closest('.topbar,.bottom-nav')
+      screen.contains(el) ||
+      el.closest('.topbar,.bottom-nav')
     );
 
     const target =
-      list.find(el => el.closest('.bottom-nav')) ||
       list.find(el => el.closest('.topbar')) ||
+      list.find(el => el.closest('.bottom-nav')) ||
       list[0];
 
     if (target) target.focus();
@@ -33,7 +48,8 @@
   function move(direction) {
     const current = document.activeElement;
 
-    if (!current || current === document.body || !visible(current)) {
+    if (!current || current === document.body ||
+        !visible(current)) {
       focusFirst();
       return;
     }
@@ -56,14 +72,14 @@
         direction === 'right' ? dx :
         direction === 'up' ? -dy : dy;
 
+      if (primary <= 3) return;
+
       const secondary =
         direction === 'left' || direction === 'right'
           ? Math.abs(dy)
           : Math.abs(dx);
 
-      if (primary <= 4) return;
-
-      const score = primary + secondary * 2.2;
+      const score = primary + secondary * 2;
 
       if (score < bestScore) {
         bestScore = score;
@@ -73,48 +89,115 @@
 
     if (best) {
       best.focus();
-      best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      best.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
+      });
     }
+  }
+
+  function activate() {
+    const el = document.activeElement;
+    if (!el || !visible(el)) return;
+
+    if (el.tagName === 'INPUT') {
+      el.focus();
+      return;
+    }
+
+    if (el.tagName === 'SELECT') {
+      el.focus();
+      el.click();
+      return;
+    }
+
+    el.click();
+  }
+
+  function goBack() {
+    const details = document.getElementById('seriesDetails');
+
+    if (details && getComputedStyle(details).display !== 'none') {
+      document.getElementById('backToSeries')?.click();
+      return true;
+    }
+
+    const home = document.getElementById('homeScreen');
+
+    if (home && !home.classList.contains('active')) {
+      document.getElementById('homeLink')?.click();
+      return true;
+    }
+
+    return false;
   }
 
   document.addEventListener('keydown', function (e) {
     const key = e.key;
+    const tag = document.activeElement?.tagName;
 
-    if (
-      ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)
-    ) {
-      if (document.activeElement &&
-          /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-
-      e.preventDefault();
-      move(key.replace('Arrow', '').toLowerCase());
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      if (key === 'Escape' || key === 'BrowserBack') {
+        document.activeElement.blur();
+        e.preventDefault();
+      }
       return;
     }
 
-    if (key === 'Escape' || key === 'Backspace' || key === 'BrowserBack') {
-      const details = document.getElementById('seriesDetails');
+    const directions = {
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+      ArrowUp: 'up',
+      ArrowDown: 'down'
+    };
 
-      if (details && details.style.display !== 'none') {
-        document.getElementById('backToSeries')?.click();
-        e.preventDefault();
-        return;
-      }
+    if (directions[key]) {
+      e.preventDefault();
+      move(directions[key]);
+      return;
+    }
 
-      const home = document.getElementById('homeScreen');
+    if (
+      key === 'Enter' ||
+      key === 'NumpadEnter' ||
+      key === ' '
+    ) {
+      e.preventDefault();
+      activate();
+      return;
+    }
 
-      if (home && !home.classList.contains('active')) {
-        document.getElementById('homeLink')?.click();
-        e.preventDefault();
-      }
+    if (
+      key === 'Escape' ||
+      key === 'Backspace' ||
+      key === 'BrowserBack' ||
+      key === 'GoBack'
+    ) {
+      if (goBack()) e.preventDefault();
     }
   });
 
-  window.addEventListener('load', function () {
-    setTimeout(focusFirst, 900);
+  document.addEventListener('focusin', function (e) {
+    if (visible(e.target)) {
+      e.target.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
+      });
+    }
   });
 
   document.addEventListener('click', function (e) {
-    const el = e.target.closest('button,a,input,select,[tabindex]');
+    const el = e.target.closest(selector);
     if (el && visible(el)) el.focus();
+  });
+
+  window.addEventListener('load', function () {
+    setTimeout(focusFirst, 1200);
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      setTimeout(focusFirst, 300);
+    }
   });
 })();
