@@ -136,6 +136,7 @@ async function loadXtreamList(action, targetId, categoryId = null) {
       '';
 
     const isLive = action === 'live';
+const isMovie = action === 'movies';
     const streamId = item.stream_id;
     const extension = item.container_extension ||
       (isLive ? 'ts' : 'mp4');
