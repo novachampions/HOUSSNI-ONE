@@ -1645,3 +1645,302 @@ img { max-width: 100%; }
   border-radius: 8px;
   font-size: 10px;
 }
+
+/* =================================
+   HOUSSNI ONE — COMPLETE SERIES PAGE
+================================= */
+
+#seriesScreen .admin-shell {
+  padding: 18px 14px 110px;
+}
+
+#seriesDetails {
+  direction: rtl;
+  text-align: right;
+  padding-top: 8px;
+}
+
+/* Back button */
+#backToSeries {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 145px;
+  min-height: 42px;
+  margin: 0 0 18px;
+  padding: 10px 16px;
+  border: 1px solid rgba(213,174,112,.4);
+  border-radius: 10px;
+  background: #173326;
+  color: #f1dfbd;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Main information card */
+#seriesInfo .series-info-card {
+  padding: 15px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(211,174,112,.28);
+  border-radius: 16px;
+  background: linear-gradient(145deg,#183326,#0b1711);
+  overflow: hidden;
+}
+
+#seriesInfo .series-info-top {
+  display: grid;
+  grid-template-columns: 112px minmax(0,1fr);
+  gap: 13px;
+  align-items: start;
+}
+
+#seriesInfo .series-detail-cover {
+  width: 112px;
+  height: 155px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(215,180,120,.4);
+}
+
+#seriesInfo .series-info-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#seriesInfo .series-info-label {
+  color: #c5a36d;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  font-weight: 800;
+}
+
+#seriesInfo .series-info-main h2 {
+  margin: 0;
+  color: #f4dfb9;
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#seriesInfo .series-info-genre {
+  display: inline-block;
+  padding: 7px 10px;
+  border: 1px solid rgba(213,174,112,.3);
+  border-radius: 7px;
+  background: rgba(213,174,112,.09);
+  color: #e4d4b8;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+#seriesInfo .series-info-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: rgba(213,174,112,.12);
+  color: #f0c878;
+}
+
+#seriesInfo .series-info-rating span {
+  font-size: 17px;
+}
+
+#seriesInfo .series-info-rating b {
+  font-size: 13px;
+}
+
+#seriesInfo .series-info-rating small {
+  color: #c9c2b4;
+  font-size: 9px;
+}
+
+/* Plot */
+#seriesInfo .series-info-plot {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(213,174,112,.2);
+}
+
+#seriesInfo .series-info-plot h3 {
+  margin: 0 0 9px;
+  color: #e8c78e;
+  font-size: 14px;
+}
+
+#seriesInfo .series-info-plot p {
+  margin: 0;
+  color: #d0d5ce;
+  font-size: 12px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+/* Seasons heading */
+#seriesDetails > h2 {
+  margin: 20px 0 13px;
+  padding-right: 10px;
+  border-right: 3px solid #c69b5e;
+  color: #f0dfc1;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+/* Season selectors */
+#seriesSeasons {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 5px 1px 15px;
+  scrollbar-width: none;
+}
+
+#seriesSeasons::-webkit-scrollbar {
+  display: none;
+}
+
+#seriesSeasons .series-season-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid rgba(214,177,113,.42);
+  border-radius: 9px;
+  background: #193729;
+  color: #f0d7aa;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Season blocks */
+#seriesEpisodes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#seriesEpisodes .series-season-block {
+  padding: 13px;
+  border: 1px solid rgba(210,175,116,.2);
+  border-radius: 14px;
+  background: rgba(15,30,21,.8);
+}
+
+#seriesEpisodes .series-season-block h3 {
+  margin: 0 0 13px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(210,175,116,.2);
+  color: #e8c78e;
+  font-size: 16px;
+}
+
+/* Episode list */
+#seriesEpisodes .series-episode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#seriesEpisodes .series-episode-card {
+  display: grid;
+  grid-template-columns: 76px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid rgba(220,190,140,.16);
+  border-radius: 11px;
+  background: linear-gradient(110deg,#19291f,#101a14);
+}
+
+#seriesEpisodes .series-episode-card > img,
+#seriesEpisodes .series-episode-placeholder {
+  width: 76px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #263b2e;
+}
+
+#seriesEpisodes .series-episode-placeholder {
+  display: grid;
+  place-items: center;
+  color: #d8b477;
+  font-size: 23px;
+}
+
+#seriesEpisodes .series-episode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+#seriesEpisodes .series-episode-info b {
+  color: #f1eadc;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#seriesEpisodes .series-episode-info small {
+  color: #c5a36d;
+  font-size: 10px;
+}
+
+#seriesEpisodes .series-episode-play {
+  min-width: 67px;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg,#d8b477,#a8793d);
+  color: #17180f;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+#seriesEpisodes .series-episode-play:disabled {
+  opacity: .4;
+}
+
+/* Compact phone layout */
+@media(max-width:380px) {
+  #seriesInfo .series-info-top {
+    grid-template-columns: 88px minmax(0,1fr);
+    gap: 10px;
+  }
+
+  #seriesInfo .series-detail-cover {
+    width: 88px;
+    height: 130px;
+  }
+
+  #seriesInfo .series-info-main h2 {
+    font-size: 15px;
+  }
+
+  #seriesEpisodes .series-episode-card {
+    grid-template-columns: 60px minmax(0,1fr) auto;
+    gap: 7px;
+    padding: 7px;
+  }
+
+  #seriesEpisodes .series-episode-card > img,
+  #seriesEpisodes .series-episode-placeholder {
+    width: 60px;
+    height: 56px;
+  }
+
+  #seriesEpisodes .series-episode-play {
+    min-width: 58px;
+    padding: 6px;
+    font-size: 9px;
+  }
+}
+
