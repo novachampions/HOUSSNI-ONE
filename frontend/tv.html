@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><title>HOUSSNI ONE</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<style>
+.auth-wrap{min-height:calc(100vh - 138px);display:grid;place-items:center;padding:25px 18px}
+.auth-card,.admin-card{width:100%;max-width:520px;background:#121614;border:1px solid #30352e;border-radius:13px;padding:23px;box-shadow:0 18px 55px #0008}
+.auth-logo{text-align:center;color:#d8b45b;font-weight:900;letter-spacing:2px;font-size:18px;margin-bottom:22px}.auth-logo span{display:block;color:#aaa;font-size:9px;letter-spacing:3px;margin-top:5px}
+.auth-card h1,.admin-card h1{font-size:23px;margin:0 0 7px}.sub{font-size:11px;color:#9da39c;margin:0 0 22px;line-height:1.6}
+.field{display:block;margin:13px 0}.field span{display:block;font-size:10px;color:#c9c9bd;margin-bottom:7px}.field input,.field select{width:100%;border:1px solid #343b35;background:#090c0a;color:#fff;padding:13px;border-radius:6px;outline:none;font-size:12px}
+.primary{width:100%;border:0;background:#d8b45b;color:#17140d;font-weight:900;padding:13px;border-radius:6px;margin-top:12px}.text-link{display:block;text-align:center;color:#d8b45b;background:none;border:0;margin:16px auto 0;font-size:11px}
+.demo-note{font-size:9px;color:#8d958e;background:#1a201c;padding:10px;border-radius:6px;line-height:1.6;margin-top:17px}
+.screen{display:none}.screen.active{display:block}.admin-shell{padding:22px 17px 100px}.admin-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.admin-top small{color:#d8b45b;letter-spacing:2px;font-size:8px}.admin-top h1{font-size:21px;margin:4px 0}.logout{border:1px solid #55482a;background:transparent;color:#d8b45b;border-radius:5px;padding:8px 11px;font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}.stat{background:#141916;border:1px solid #2b312c;border-radius:8px;padding:14px}.stat b{display:block;font-size:23px;color:#d8b45b}.stat small{color:#a0a69f;font-size:9px}
+.admin-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.admin-menu button{background:#171d19;color:#eee;border:1px solid #303830;padding:15px 10px;text-align:left;border-radius:8px;font-size:11px}.admin-menu strong{display:block;color:#d8b45b;font-size:18px;margin-bottom:7px}.admin-section{background:#121614;border:1px solid #30352e;border-radius:9px;padding:15px;margin-top:12px}.admin-section h2{font-size:14px;margin:0 0 8px}.admin-section p{font-size:10px;color:#9da39c;line-height:1.6}.status{display:inline-block;border:1px solid #65532a;color:#e0c477;border-radius:30px;padding:5px 9px;font-size:9px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+  <style>
+#h1-splash{
+position:fixed;
+inset:0;
+z-index:99999;
+background:#050706;
+transition:opacity .6s;
+}
+#h1-splash img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+#h1-splash.hide{
+opacity:0;
+pointer-events:none;
+}
+  </style>
+</head>
+<body>
+  <div id="h1-splash">
+  <img src="file_00000000e5688210bba7cf61bd159f2a.png" alt="HOUSSNI ONE">
+  </div>
+<header class="topbar"><a class="brand" href="#" id="homeLink"><span class="brand-mark">H<span>▶</span></span><span>HOUSSNI <b>ONE</b></span></a><div class="top-actions"><button class="icon-btn" id="openLogin">♙</button></div></header>
+
+<main>
+
+<section class="screen active" id="homeScreen">
+
+  <div class="home-intro">
+    <div class="home-intro-pattern"></div>
+    <div class="home-intro-content">
+      <span class="home-kicker">✦ حيث يلتقي الترفيه بسحر <strong class="tasnim-word">تسنيم <span class="tasnim-heart">♡</span></strong></span>
+      <h1>مرحبا بك في<br><em>HOUSSNI ONE</em></h1>
+      <p>اكتشف عالماً من الأفلام والمسلسلات والقنوات والرياضة، بتجربة تجمع الأصالة والحداثة.</p>
+      <div class="home-intro-actions">
+        <button class="cat home-main-btn" data-section="filmsScreen">اكتشف الأفلام <span>←</span></button>
+        <button class="cat home-secondary-btn" data-section="liveScreen">القنوات المباشرة</button>
+      </div>
+    </div>
+    <div class="home-arch-decoration">H</div>
+    <div class="home-ornament">✧</div>
+  </div>
+
+  <div class="home-search-area">
+    <div class="home-section-label">
+      <span>اكتشف محتواك</span>
+      <small>SEARCH & DISCOVER</small>
+    </div>
+    <div class="search-box">
+      <span>⌕</span>
+      <input type="search" id="globalSearch"
+        placeholder="ابحث عن فيلم، مسلسل أو قناة..."
+        autocomplete="off">
+      <button id="searchBtn">بحث</button>
+    </div>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+
+  <section class="home-categories">
+    <div class="home-heading">
+      <div>
+        <span class="home-overline">تصفح حسب اهتمامك</span>
+        <h2>عالمك الترفيهي</h2>
+      </div>
+      <span class="home-heading-mark">✧</span>
+    </div>
+<div class="home-category-grid">
+
+  <button class="home-category-card home-live cat" data-section="liveScreen">
+    <span class="home-category-icon">◉</span>
+    <span class="home-category-title">البث المباشر</span>
+    <small>قنواتك المفضلة</small>
+    <b>←</b>
+  </button>
+
+  <button class="home-category-card home-movies cat" data-section="filmsScreen">
+    <span class="home-category-icon">▣</span>
+    <span class="home-category-title">الأفلام</span>
+    <small>عالم السينما</small>
+    <b>←</b>
+  </button>
+
+  <button class="home-category-card home-series cat" data-section="seriesScreen">
+    <span class="home-category-icon">▤</span>
+    <span class="home-category-title">المسلسلات</span>
+    <small>حكايات لا تنتهي</small>
+    <b>←</b>
+  </button>
+
+  <button class="home-category-card home-sports cat" data-section="sportsScreen">
+    <span class="home-category-icon">⚽</span>
+    <span class="home-category-title">الرياضة</span>
+    <small>المباريات والنتائج</small>
+    <b>←</b>
+  </button>
+
+</div>
+  </section>
+
+  <section class="home-editorial">
+    <div class="home-editorial-text">
+      <span class="home-overline">HOUSSNI ONE EXPERIENCE</span>
+      <h2>أكثر من مجرد مشاهدة.</h2>
+      <p>مساحتك الخاصة للاستمتاع بالمحتوى الذي تحبه، في مكان واحد.</p>
+    </div>
+    <div class="home-editorial-seal">HO<br>ONE</div>
+  </section>
+
+  <section class="home-bottom-note">
+    <span>✧</span>
+    <div>
+      <b>HOUSSNI ONE</b>
+      <small>THE HOME OF ENTERTAINMENT</small>
+    </div>
+    <span>✧</span>
+  </section>
+
+</section>
+  
+
+  
+<section class="screen" id="liveScreen">
+  <div class="admin-shell">
+    <h1>◉ Live TV</h1>
+    <p>Chaînes en direct</p>
+    <div id="liveCategories" class="categories-list"></div>
+    <div id="liveChannels"></div>
+  </div>
+</section>
+
+<section class="screen" id="filmsScreen">
+  <div class="admin-shell">
+
+    <div class="media-heading">
+      <span>HOUSSNI ONE ORIGINALS</span>
+      <h1>▣ Films</h1>
+      <p>Découvrez notre collection de films</p>
+    </div>
+
+    <div id="movieCategories" class="categories-list"></div>
+
+    <div class="media-toolbar">
+      <h2>Tous les films</h2>
+      <span id="movieCount">Catalogue</span>
+    </div>
+
+    <div id="filmsList" class="media-grid"></div>
+
+  </div>
+</section>
+
+<section class="screen" id="seriesScreen">
+  <div class="admin-shell">
+
+    <div id="seriesHome">
+      <h1>▤ Séries</h1>
+      <p>Découvrez les séries</p>
+      <div id="seriesList"></div>
+    </div>
+
+    <div id="seriesDetails" style="display:none;">
+      <button type="button" id="backToSeries">
+        ← Retour aux séries
+      </button>
+
+      <div id="seriesInfo"></div>
+
+      <h2>المواسم والحلقات</h2>
+      <div id="seriesSeasons"></div>
+      <div id="seriesEpisodes"></div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="screen" id="sportsScreen">
+  <div class="admin-shell sport-shell">
+
+    <div class="media-heading">
+      <span>HOUSSNI ONE FOOTBALL</span>
+      <h1>⚽ Football Center</h1>
+      <p>Live scores, résultats et classements</p>
+    </div>
+
+    <div class="sport-navigation">
+      <button class="sport-tab active" data-sport-view="live">🔴 Direct</button>
+      <button class="sport-tab" data-sport-view="fixtures">📅 Matchs</button>
+      <button class="sport-tab" data-sport-view="leagues">🏆 Ligues</button>
+      <button class="sport-tab" data-sport-view="standings">📊 Classement</button>
+    </div>
+
+    <div id="sportLiveView" class="sport-view">
+      <h2>🔴 Matchs en direct</h2>
+      <div id="sportLiveList">
+        <p>Chargement des matchs...</p>
+      </div>
+    </div>
+
+    <div id="sportFixturesView" class="sport-view" style="display:none">
+      <h2>📅 Calendrier des matchs</h2>
+      <div class="sport-date-filter">
+        <input type="date" id="sportDate">
+        <button id="sportRefreshBtn">Afficher</button>
+      </div>
+      <div id="sportFixturesList"></div>
+    </div>
+
+    <div id="sportLeaguesView" class="sport-view" style="display:none">
+      <h2>🏆 Toutes les ligues</h2>
+      <div id="sportLeaguesList">
+        <p>Chargement des ligues...</p>
+      </div>
+    </div>
+
+    <div id="sportStandingsView" class="sport-view" style="display:none">
+      <h2>📊 Classement</h2>
+      <select id="sportLeagueSelect">
+        <option value="">Choisir une ligue</option>
+      </select>
+      <div id="sportStandingsList"></div>
+    </div>
+
+    <div id="sportMatchDetails" style="display:none"></div>
+
+  </div>
+</section>
+
+  
+<section class="screen" id="authScreen"><div class="auth-wrap"><div class="auth-card">
+<div class="auth-logo">HOUSSNI ONE<span>THE HOME OF ENTERTAINMENT</span></div>
+<div id="loginForm"><h1>Bienvenue</h1><p class="sub">Connectez-vous pour accéder à votre espace.</p>
+<label class="field"><span>Adresse e-mail</span><input type="email" id="loginEmail" placeholder="nom@exemple.com"></label>
+<label class="field"><span>Mot de passe</span><input type="password" id="loginPass" placeholder="Votre mot de passe"></label>
+<button class="primary" id="loginBtn">SE CONNECTER</button><button class="text-link" id="showSignup">Créer un compte</button></div>
+<div id="signupForm" style="display:none"><h1>Créer un compte</h1><p class="sub">Rejoignez l'univers HOUSSNI ONE.</p>
+<label class="field"><span>Nom complet</span><input id="signupName" placeholder="Votre nom"></label>
+<label class="field"><span>Adresse e-mail</span><input type="email" id="signupEmail" placeholder="nom@exemple.com"></label>
+<label class="field"><span>Mot de passe</span><input type="password" id="signupPass" placeholder="Minimum 8 caractères"></label>
+<button class="primary" id="signupBtn">CRÉER MON COMPTE</button><button class="text-link" id="showLogin">J'ai déjà un compte</button></div>
+<div class="demo-note">Authentification sécurisée via Supabase.</div>
+</div></div></section>
+
+<section class="screen" id="adminScreen"><div class="admin-shell">
+<div class="admin-top"><div><small>HOUSSNI ONE / CONTROL CENTER</small><h1>Administration</h1></div><button class="logout" id="adminBack">← Accueil</button></div>
+<div class="status">MODE DÉMONSTRATION · NON CONNECTÉ</div>
+<div class="stats"><div class="stat"><b>—</b><small>Utilisateurs</small></div><div class="stat"><b>—</b><small>Abonnements actifs</small></div><div class="stat"><b>—</b><small>Serveurs</small></div><div class="stat"><b>—</b><small>État du service</small></div></div>
+<div class="admin-menu"><button id="usersBtn"><strong>♙</strong>Utilisateurs</button><button data-msg="La gestion des abonnements sera activée avec le backend."><strong>◷</strong>Abonnements</button><button data-msg="La configuration des serveurs sera sécurisée côté backend."><strong>⌁</strong>Serveurs</button><button data-msg="Les statistiques seront connectées à la base de données."><strong>▥</strong>Statistiques</button></div>
+<div class="admin-section"><h2>Configuration des serveurs</h2><p>Ajoutez et gérez plusieurs serveurs autorisés. Les adresses et identifiants seront stockés uniquement côté serveur, jamais dans le code de l'application.</p><button class="primary" id="serverInfo">+ Préparer un serveur</button></div>
+<div class="admin-section"><h2>Sécurité</h2><p>Authentification administrateur, rôles, contrôle des accès et journal d'activité seront nécessaires avant l'ouverture de cette interface.</p></div>
+</div></section>
+  <section class="screen" id="usersScreen">
+  <div class="admin-shell">
+    <div class="admin-top">
+      <div>
+        <small>HOUSSNI ONE / USERS</small>
+        <h1>Gestion des utilisateurs</h1>
+      </div>
+      <button id="usersBack">← Admin</button>
+    </div>
+
+    <div class="admin-section">
+      <h2>Liste des comptes</h2>
+      <p id="usersMessage">Chargement des utilisateurs...</p>
+      <div id="usersList"></div>
+      <button class="primary" id="refreshUsers">Actualiser</button>
+    </div>
+  </div>
+  </section>
+</main>
+<nav class="bottom-nav"><button class="nav-item selected" data-screen="homeScreen"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-screen="authScreen"><span>♙</span><small>Compte</small></button><button class="nav-item" id="adminNav"><span>⚙</span><small>Admin</small></button></nav>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+  <script>
+(function(){
+  var splash = document.getElementById('h1-splash');
+  if (!splash) return;
+
+  function hideSplash(){
+    splash.classList.add('hide');
+    setTimeout(function(){
+      if (splash.parentNode) {
+        splash.parentNode.removeChild(splash);
+      }
+    }, 700);
+  }
+
+  window.addEventListener('load', function(){
+    setTimeout(hideSplash, 2800);
+  });
+
+  setTimeout(hideSplash, 6500);
+})();
+  </script>
+</body></html>
