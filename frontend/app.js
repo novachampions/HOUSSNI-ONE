@@ -341,6 +341,229 @@ async function loadXtreamCategories(targetId, type) {
 }
 
 
+
+async function playOnVLC(streamId, extension, contentType, button) {
+  if (!streamId) {
+    note('رقم الحلقة غير متوفر.');
+    return;
+  }
+
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = 'جاري فتح VLC...';
+
+  try {
+    const result = await xtreamRequest('play', null, {
+      streamId: String(streamId),
+      contentType,
+      extension: extension || 'mp4'
+    });
+
+    if (!result || !result.url) {
+      note('تعذر الحصول على رابط التشغيل.');
+      return;
+    }
+
+    const url = result.url;
+    const userAgent = navigator.userAgent || '';
+
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(userAgent) ||
+      (navigator.platform === 'MacIntel' &&
+       navigator.maxTouchPoints > 1);
+
+    const isAndroid = /Android/i.test(userAgent);
+
+    if (isIOS) {
+      window.location.href =
+        'vlc-x-callback://x-callback-url/stream?url=' +
+        encodeURIComponent(url);
+    } else if (isAndroid) {
+      const scheme = url.startsWith('https://') ? 'https' : 'http';
+      const address = url.replace(/^https?:\/\//, '');
+
+      window.location.href =
+        `intent://${address}#Intent;scheme=${scheme};package=org.videolan.vlc;type=video/*;end`;
+    } else {
+      note('التشغيل عبر VLC متاح على Android و iPhone.');
+    }
+
+  } catch (error) {
+    console.error(error);
+    note('وقع خطأ أثناء فتح VLC.');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+
+async function openSeriesDetails(seriesId, seriesTitle, seriesImage) {
+  const home = document.getElementById('seriesHome');
+  const details = document.getElementById('seriesDetails');
+  const infoBox = document.getElementById('seriesInfo');
+  const seasonsBox = document.getElementById('seriesSeasons');
+  const episodesBox = document.getElementById('seriesEpisodes');
+
+  if (!seriesId || !details || !infoBox || !seasonsBox || !episodesBox) {
+    note('تعذر فتح تفاصيل المسلسل.');
+    return;
+  }
+
+  if (home) home.style.display = 'none';
+  details.style.display = 'block';
+
+  infoBox.innerHTML = `<h2>${escapeHTML(seriesTitle)}</h2>`;
+  seasonsBox.innerHTML = '';
+  episodesBox.innerHTML = '<p>جاري تحميل الحلقات...</p>';
+
+  const backButton = document.getElementById('backToSeries');
+  if (backButton) {
+    backButton.onclick = () => {
+      details.style.display = 'none';
+      if (home) home.style.display = 'block';
+    };
+  }
+
+  try {
+    const result = await xtreamRequest('series_info', null, {
+      seriesId: String(seriesId)
+    });
+
+    if (!result) {
+      episodesBox.innerHTML = '<p>تعذر تحميل معلومات المسلسل.</p>';
+      return;
+    }
+
+    const info = result.info || {};
+    const title = info.name || seriesTitle;
+    const image =
+      info.cover ||
+      info.cover_big ||
+      seriesImage ||
+      '';
+
+    infoBox.innerHTML = `
+      ${image ? `
+        <img
+          src="${escapeHTML(String(image))}"
+          alt="${escapeHTML(title)}"
+          class="series-detail-cover"
+          onerror="this.style.display='none'"
+        >
+      ` : ''}
+      <h2>${escapeHTML(title)}</h2>
+      ${info.genre ? `<p>${escapeHTML(info.genre)}</p>` : ''}
+      ${info.plot ? `<p>${escapeHTML(info.plot)}</p>` : ''}
+      ${info.rating ? `<p>⭐ ${escapeHTML(info.rating)}</p>` : ''}
+    `;
+
+    const rawEpisodes = result.episodes || {};
+    let groups = [];
+
+    if (Array.isArray(rawEpisodes)) {
+      const grouped = {};
+
+      rawEpisodes.forEach(episode => {
+        const season = String(episode.season || 1);
+        if (!grouped[season]) grouped[season] = [];
+        grouped[season].push(episode);
+      });
+
+      groups = Object.entries(grouped);
+    } else {
+      groups = Object.entries(rawEpisodes)
+        .filter(entry => Array.isArray(entry[1]));
+    }
+
+    groups.sort((a, b) => Number(a[0]) - Number(b[0]));
+
+    if (!groups.length) {
+      seasonsBox.innerHTML = '';
+      episodesBox.innerHTML = '<p>لا توجد حلقات متاحة لهذا المسلسل.</p>';
+      return;
+    }
+
+    seasonsBox.innerHTML = groups.map(([season, episodes]) => `
+      <span class="series-season-tag">
+        الموسم ${escapeHTML(season)}
+        (${episodes.length})
+      </span>
+    `).join('');
+
+    episodesBox.innerHTML = groups.map(([season, episodes]) => `
+      <div class="series-season-block">
+        <h3>الموسم ${escapeHTML(season)}</h3>
+
+        <div class="series-episode-list">
+          ${episodes.map((episode, index) => {
+            const episodeId =
+              episode.id ||
+              episode.episode_id ||
+              episode.stream_id;
+
+            const episodeTitle =
+              episode.title ||
+              episode.name ||
+              `الحلقة ${episode.episode_num || index + 1}`;
+
+            const episodeImage =
+              episode.info?.movie_image ||
+              episode.info?.cover_big ||
+              '';
+
+            const episodeExtension =
+              episode.container_extension || 'mp4';
+
+            return `
+              <div class="series-episode-card">
+                ${episodeImage ? `
+                  <img
+                    src="${escapeHTML(String(episodeImage))}"
+                    alt=""
+                    onerror="this.style.display='none'"
+                  >
+                ` : '<div class="series-episode-placeholder">▶</div>'}
+
+                <div class="series-episode-info">
+                  <b>${escapeHTML(episodeTitle)}</b>
+                  <small>الحلقة ${escapeHTML(String(episode.episode_num || index + 1))}</small>
+                </div>
+
+                <button
+                  type="button"
+                  class="series-episode-play"
+                  data-episode-id="${escapeHTML(String(episodeId || ''))}"
+                  data-extension="${escapeHTML(String(episodeExtension))}"
+                  ${episodeId ? '' : 'disabled'}
+                >
+                  ▶ VLC
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    episodesBox.querySelectorAll('.series-episode-play').forEach(button => {
+      button.addEventListener('click', () => {
+        playOnVLC(
+          button.dataset.episodeId,
+          button.dataset.extension,
+          'series',
+          button
+        );
+      });
+    });
+
+  } catch (error) {
+    console.error('Series details error:', error);
+    episodesBox.innerHTML = '<p>وقع خطأ أثناء تحميل الحلقات.</p>';
+  }
+}
+
+
 async function loadXtreamList(action, targetId, categoryId = null) {
   const container = document.getElementById(targetId);
   if (!container) return;
@@ -359,104 +582,111 @@ async function loadXtreamList(action, targetId, categoryId = null) {
     return;
   }
 
-    const isLive = action === 'live';
+  const isLive = action === 'live';
   const isMovie = action === 'movies';
+  const isSeries = action === 'series';
 
   container.innerHTML = data.map(item => {
-    const rawName = item.name || item.stream_name || item.title || 'Sans titre';
+    const rawName =
+      item.name ||
+      item.stream_name ||
+      item.title ||
+      'Sans titre';
+
     const name = escapeHTML(rawName);
-    const image = item.stream_icon || item.stream_icon_url ||
-      item.logo || item.icon || item.cover ||
-      item.movie_image || item.backdrop_path || item.cover_big || '';
+
+    const image =
+      item.stream_icon ||
+      item.stream_icon_url ||
+      item.logo ||
+      item.icon ||
+      item.cover ||
+      item.movie_image ||
+      item.backdrop_path ||
+      item.cover_big ||
+      '';
+
     const streamId = item.stream_id;
-    const extension = item.container_extension || (isLive ? 'ts' : 'mp4');
-    const category = item.category_name ||
+    const seriesId = item.series_id || item.stream_id || item.id;
+
+    const extension =
+      item.container_extension || (isLive ? 'ts' : 'mp4');
+
+    const category =
+      item.category_name ||
       (isLive ? 'قناة مباشرة' : isMovie ? 'فيلم' : 'مسلسل');
 
     return `
       <article class="media-card ${isLive ? 'media-card-channel' : 'media-card-poster'}">
         <div class="media-card-art">
           ${image ? `
-            <img class="${isLive ? 'media-channel-logo' : 'media-poster-image'}"
+            <img
+              class="${isLive ? 'media-channel-logo' : 'media-poster-image'}"
               src="${escapeHTML(String(image))}"
               alt="${name}"
               loading="lazy"
               referrerpolicy="no-referrer"
-              onerror="this.onerror=null;this.style.display='none';this.closest('.media-card-art').classList.add('media-no-image')">
+              onerror="this.onerror=null;this.style.display='none';this.closest('.media-card-art').classList.add('media-no-image')"
+            >
           ` : '<span class="media-image-fallback">HOUSSNI ONE</span>'}
+
           <span class="media-type-tag">${escapeHTML(category)}</span>
         </div>
 
         <div class="media-card-info">
           <h3>${name}</h3>
-          ${(isLive || isMovie) && streamId ? `
-            <button type="button" class="vlc-play-btn"
-              data-stream-id="${escapeHTML(String(streamId))}"
-              data-extension="${escapeHTML(String(extension))}"
-              data-content-type="${isLive ? 'live' : 'movie'}">
-              ▶ مشاهدة على VLC
+
+          ${isLive || isMovie ? `
+            ${streamId ? `
+              <button
+                type="button"
+                class="vlc-play-btn"
+                data-stream-id="${escapeHTML(String(streamId))}"
+                data-extension="${escapeHTML(String(extension))}"
+                data-content-type="${isLive ? 'live' : 'movie'}"
+              >
+                ▶ مشاهدة على VLC
+              </button>
+            ` : '<span>رقم المحتوى غير متوفر</span>'}
+          ` : isSeries ? `
+            <button
+              type="button"
+              class="series-open-btn"
+              data-series-id="${escapeHTML(String(seriesId || ''))}"
+              data-series-title="${escapeHTML(rawName)}"
+              data-series-image="${escapeHTML(String(image))}"
+              ${seriesId ? '' : 'disabled'}
+            >
+              عرض المواسم والحلقات
             </button>
-          ` : '<span class="media-open-label">اكتشف التفاصيل</span>'}
+          ` : ''}
         </div>
       </article>
     `;
   }).join('');
 
   container.querySelectorAll('.vlc-play-btn').forEach(button => {
-    button.addEventListener('click', async () => {
-      const streamId = button.dataset.streamId;
-      const extension = button.dataset.extension;
-      const contentType = button.dataset.contentType;
-
-      button.disabled = true;
-      button.textContent = 'جاري فتح VLC...';
-
-      try {
-        const result = await xtreamRequest('play', null, {
-          streamId,
-          contentType,
-          extension
-        });
-
-        if (!result || !result.url) {
-          note('تعذر الحصول على رابط التشغيل.');
-          return;
-        }
-
-        const url = result.url;
-        const userAgent = navigator.userAgent || '';
-
-        const isIOS =
-          /iPhone|iPad|iPod/i.test(userAgent) ||
-          (navigator.platform === 'MacIntel' &&
-           navigator.maxTouchPoints > 1);
-
-        const isAndroid = /Android/i.test(userAgent);
-
-        if (isIOS) {
-          window.location.href =
-            'vlc-x-callback://x-callback-url/stream?url=' +
-            encodeURIComponent(url);
-        } else if (isAndroid) {
-          const scheme = url.startsWith('https://') ? 'https' : 'http';
-          const address = url.replace(/^https?:\/\//, '');
-
-          window.location.href =
-            `intent://${address}#Intent;scheme=${scheme};package=org.videolan.vlc;type=video/*;end`;
-        } else {
-          note('التشغيل عبر VLC متاح على Android و iPhone.');
-        }
-
-      } catch (error) {
-        note('وقع خطأ أثناء فتح VLC.');
-      } finally {
-        button.disabled = false;
-        button.textContent = '▶ مشاهدة على VLC';
-      }
+    button.addEventListener('click', () => {
+      playOnVLC(
+        button.dataset.streamId,
+        button.dataset.extension,
+        button.dataset.contentType,
+        button
+      );
     });
   });
-  }
-        
+
+  container.querySelectorAll('.series-open-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      openSeriesDetails(
+        button.dataset.seriesId,
+        button.dataset.seriesTitle,
+        button.dataset.seriesImage
+      );
+    });
+  });
+        }
+
 
 // HOUSSNI ONE - GLOBAL SEARCH
 let searchCache = null;
