@@ -226,7 +226,11 @@ if (
   video.mpegtsPlayer = player;
   player.attachMediaElement(video);
   player.load();
-
+player.on(mpegts.Events.ERROR, (type, detail, info) => {
+  console.error('MPEGTS ERROR:', type, detail, info);
+  note('خطأ في تشغيل القناة: ' + detail);
+});
+  
   player.play().catch(() => {
     note('اضغط على زر التشغيل داخل المشغل.');
   });
