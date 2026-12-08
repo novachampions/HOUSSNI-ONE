@@ -195,28 +195,6 @@ jobs:
                   }
               }
 
-                            @Override
-              public boolean dispatchKeyEvent(KeyEvent event) {
-                  if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER
-                          && event.getAction() == KeyEvent.ACTION_UP) {
-
-                      if (webView != null) {
-                          webView.evaluateJavascript(
-                              "(function() {" +
-                              "var el = document.activeElement;" +
-                              "if (el && el !== document.body && el.click) {" +
-                              "el.click();" +
-                              "}" +
-                              "})()",
-                              null
-                          );
-                      }
-                      return true;
-                  }
-
-                  return super.dispatchKeyEvent(event);
-              }
-
               @Override
               public void onBackPressed() {
                   if (webView != null && webView.canGoBack()) {
