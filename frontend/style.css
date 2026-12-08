@@ -2057,3 +2057,9 @@ img { max-width: 100%; }
     linear-gradient(to top, rgba(4,15,12,.75), rgba(4,15,12,.05)),
     url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600");
 }
+/* HOUSSNI ONE — LIVE CATEGORY IMAGE */
+#liveCategories .category-card-art {
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
