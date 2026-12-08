@@ -130,8 +130,8 @@ function renderSportMatches(matches, targetId) {
   matches.forEach(match => {
     const league =
       match.league_name ||
-      match.league?.name ||
-      match.competition?.name ||
+      (match.league && match.league.name) ||
+      (match.competition && match.competition.name) ||
       'مباريات كرة القدم';
 
     if (!grouped[league]) grouped[league] = [];
