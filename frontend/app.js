@@ -875,7 +875,7 @@ document.querySelectorAll('.cat[data-section]').forEach(button => {
     }
 
     if (section === 'seriesScreen') {
-      await loadXtreamList('series', 'seriesList');
+  await loadXtreamCategories('seriesCategories', 'series');
     }
 
     if (section === 'sportsScreen') {
