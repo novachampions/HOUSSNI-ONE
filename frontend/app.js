@@ -1140,7 +1140,7 @@ const awayScore = match.away_score != null ? match.away_score : '-';
           (statsRes && statsRes.available) === false
             ? '<p>الإحصائيات غير متوفرة لهذه المباراة.</p>'
             : Object.entries(stats.home || {}).map(([key, value]) => {
-                const awayValue = stats.away?.[key] ?? '-';
+                const awayValue = (stats.away && stats.away[key] != null) ? stats.away[key] : '-';
                 return `
                   <div class="sport-stat-row">
                     <b>${safe(value)}</b>
