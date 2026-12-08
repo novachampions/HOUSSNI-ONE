@@ -354,24 +354,134 @@ async function loadXtreamCategories(targetId, type) {
     return;
   }
 
-  const icon = type === 'series' ? '🎬' :
-               type === 'movie' ? '🎥' : '📺';
+  
+const getLiveCategoryImage = (name) => {
+  const raw = (name || '').trim();
+  const n = raw.toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\u0600-\u06FF]/g, '');
 
-  container.innerHTML = `
-    <button class="cat category-card active" data-category-id="">
-      <span class="category-card-art">${icon}</span>
-      <span class="category-card-name">الكل</span>
-    </button>
-    ${data.map(category => `
-      <button class="cat category-card"
-        data-category-id="${escapeHTML(category.category_id)}">
-        <span class="category-card-art">${icon}</span>
-        <span class="category-card-name">
-          ${escapeHTML(category.category_name)}
-        </span>
-      </button>
-    `).join('')}
-  `;
+  // رموز دول العالم
+  const countryCodes = `
+    AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
+    BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+    CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
+    DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
+    GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY
+    HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+    KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV
+    LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV
+    MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF
+    PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD
+    SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG
+    TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE
+    VG VI VN VU WF WS YE YT ZA ZM ZW
+  `.trim().split(/\s+/);
+
+  // قراءة رمز الدولة: FR | France أو MA - Maroc
+  const codeMatch = raw.match(/^\s*([A-Za-z]{2})\s*(?:\||-|:)/);
+
+  if (codeMatch) {
+    const code = codeMatch[1].toUpperCase();
+    if (countryCodes.includes(code)) {
+      return `https://flagcdn.com/w640/${code.toLowerCase()}.png`;
+    }
+  }
+
+  // التعرف على اسم الدولة بالإنجليزية والفرنسية والعربية
+  if (typeof Intl.DisplayNames === 'function') {
+    const locales = ['en', 'fr', 'ar'];
+
+    for (const code of countryCodes) {
+      for (const locale of locales) {
+        try {
+          const display = new Intl.DisplayNames([locale], {
+            type: 'region'
+          }).of(code);
+
+          if (display && display !== code) {
+            const countryName = display.toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9\u0600-\u06FF]/g, '');
+
+            if (n === countryName) {
+              return `https://flagcdn.com/w640/${code.toLowerCase()}.png`;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+  }
+
+  // أسماء بديلة شائعة
+  const aliases = {
+    maroc: 'ma', morocco: 'ma', المغرب: 'ma',
+    algerie: 'dz', algeria: 'dz', الجزائر: 'dz',
+    tunisie: 'tn', tunisia: 'tn', تونس: 'tn',
+    egypte: 'eg', egypt: 'eg', مصر: 'eg',
+    france: 'fr', فرنسا: 'fr',
+    england: 'gb', uk: 'gb', britain: 'gb',
+    usa: 'us', america: 'us', etatsunis: 'us',
+    uae: 'ae', emirates: 'ae', الامارات: 'ae',
+    saudiarabia: 'sa', السعودية: 'sa',
+    qatar: 'qa', قطر: 'qa',
+    kuwait: 'kw', الكويت: 'kw',
+    bahrain: 'bh', البحرين: 'bh',
+    oman: 'om', عمان: 'om',
+    iraq: 'iq', العراق: 'iq',
+    syria: 'sy', سوريا: 'sy',
+    lebanon: 'lb', لبنان: 'lb',
+    jordan: 'jo', الاردن: 'jo',
+    palestine: 'ps', فلسطين: 'ps',
+    turkey: 'tr', turkiye: 'tr', تركيا: 'tr',
+    spain: 'es', espana: 'es', اسبانيا: 'es',
+    italy: 'it', italia: 'it', ايطاليا: 'it',
+    germany: 'de', allemagne: 'de', المانيا: 'de',
+    portugal: 'pt', البرتغال: 'pt',
+    netherlands: 'nl', holland: 'nl',
+    belgium: 'be', بلجيكا: 'be',
+    switzerland: 'ch', suisse: 'ch',
+    canada: 'ca', كندا: 'ca',
+    brazil: 'br', brasil: 'br', البرازيل: 'br',
+    argentina: 'ar', الارجنتين: 'ar',
+    mexico: 'mx', المكسيك: 'mx',
+    japan: 'jp', اليابان: 'jp',
+    china: 'cn', الصين: 'cn',
+    india: 'in', الهند: 'in',
+    australia: 'au', استراليا: 'au',
+    russia: 'ru', روسيا: 'ru',
+    senegal: 'sn', السنغال: 'sn',
+    nigeria: 'ng', نيجيريا: 'ng',
+    ghana: 'gh', غانا: 'gh',
+    cameroon: 'cm', الكاميرون: 'cm',
+    ivorycoast: 'ci', coteivoire: 'ci'
+  };
+
+  if (aliases[n]) {
+    return `https://flagcdn.com/w640/${aliases[n]}.png`;
+  }
+
+  // صور التصنيفات غير المرتبطة بالدول
+  const images = [
+    { keys: ['sport', 'رياضة'], url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600' },
+    { keys: ['news', 'info', 'أخبار'], url: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600' },
+    { keys: ['movie', 'cinema', 'film', 'أفلام'], url: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600' },
+    { keys: ['kids', 'children', 'enfant', 'أطفال'], url: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600' },
+    { keys: ['documentary', 'وثائقي'], url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=600' }
+  ];
+
+  const found = images.find(item =>
+    item.keys.some(key => n.includes(
+      key.toLowerCase().normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+    ))
+  );
+
+  return found ? found.url :
+    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600';
+};
+  
 
   container.querySelectorAll('[data-category-id]').forEach(button => {
     button.addEventListener('click', () => {
