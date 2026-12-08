@@ -290,7 +290,9 @@ pointer-events:none;
 </main>
 <nav class="bottom-nav"><button class="nav-item selected" data-screen="homeScreen"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-screen="authScreen"><span>♙</span><small>Compte</small></button><button class="nav-item" id="adminNav"><span>⚙</span><small>Admin</small></button></nav>
 <div class="toast" id="toast"></div>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"
+onload="alert('SCRIPT LOADED')"
+onerror="alert('SCRIPT BLOCKED')"></script>
 <script src="app.js"></script>
   <script>
 window.addEventListener('error', function(e) {
