@@ -360,7 +360,7 @@ async function loadXtreamCategories(targetId, type) {
 
     const getCategoryCard = (category, active = false) => {
     const name = category ? category.category_name : 'الكل';
-    const image = type === 'live' ? getLiveCategoryImage(name) : '';
+    const image = type === 'live' ? './live-category-lion.png' : '';
 
     const icon = type === 'series' ? '🎬' :
                  type === 'movie' ? '🎥' : '📺';
