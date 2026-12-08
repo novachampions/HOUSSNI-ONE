@@ -1229,7 +1229,7 @@ function renderSportPlayers(players) {
 
   return players.map(player => `
     <div class="sport-player-row">
-      <span>${safeSportText(player.shirt ?? '')}</span>
+      <span>${safeSportText(player.shirt != null ? player.shirt : '')}</span>
       <b>${safeSportText(player.name || 'Joueur')}</b>
       <small>${safeSportText(player.position || '')}</small>
       ${player.is_captain ? '<span>©</span>' : ''}
