@@ -298,7 +298,9 @@ async function loadSportCenter() {
       });
     });
 
-    document.getElementById('sportRefreshBtn')?.addEventListener('click', () => {
+     const sportRefreshBtn = document.getElementById('sportRefreshBtn');
+if (sportRefreshBtn) {
+  sportRefreshBtn.addEventListener('click', () => {
       loadSportFixtures(
         dateInput.value || getSportToday(),
         'sportFixturesList'
