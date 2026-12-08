@@ -1077,7 +1077,7 @@ async function openSportMatch(matchId) {
     const stats = statsRes?.data || {};
     const lineups = lineupsRes?.data || {};
 
-    const safe = value => escapeHTML(String(value ?? ''));
+    const safe = value => escapeHTML(String(value != null ? value : ''));
     const home = match.home_team || 'Home';
     const away = match.away_team || 'Away';
     const homeLogo = match.home_logo_url || '';
