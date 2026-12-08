@@ -312,6 +312,7 @@ if (sportRefreshBtn) {
       }
 }
   
+
 async function loadXtreamCategories(targetId, type) {
   const container = document.getElementById(targetId);
   if (!container) return;
@@ -325,22 +326,43 @@ async function loadXtreamCategories(targetId, type) {
     return;
   }
 
-  container.innerHTML = data.map(category => `
-    <button class="cat" data-category-id="${escapeHTML(category.category_id)}">
-      ${escapeHTML(category.category_name)}
+  const icon = type === 'series' ? '🎬' :
+               type === 'movie' ? '🎥' : '📺';
+
+  container.innerHTML = `
+    <button class="cat category-card active" data-category-id="">
+      <span class="category-card-art">${icon}</span>
+      <span class="category-card-name">الكل</span>
     </button>
-  `).join('');
+    ${data.map(category => `
+      <button class="cat category-card"
+        data-category-id="${escapeHTML(category.category_id)}">
+        <span class="category-card-art">${icon}</span>
+        <span class="category-card-name">
+          ${escapeHTML(category.category_name)}
+        </span>
+      </button>
+    `).join('')}
+  `;
 
   container.querySelectorAll('[data-category-id]').forEach(button => {
     button.addEventListener('click', () => {
+      container.querySelectorAll('.category-card').forEach(card => {
+        card.classList.remove('active');
+      });
+
+      button.classList.add('active');
+
       const action = type === 'movie' ? 'movies' : type;
       const target = type === 'live' ? 'liveChannels' :
                      type === 'movie' ? 'filmsList' : 'seriesList';
 
-      loadXtreamList(action, target, button.dataset.categoryId);
+      const categoryId = button.dataset.categoryId || null;
+      loadXtreamList(action, target, categoryId);
     });
   });
 }
+
 
 
 
