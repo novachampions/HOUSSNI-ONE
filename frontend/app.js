@@ -1073,10 +1073,9 @@ async function openSportMatch(matchId) {
     }
 
     const match = matchRes.fixture || matchRes.data || matchRes;
-    const events = eventsRes?.data || [];
-    const stats = statsRes?.data || {};
-    const lineups = lineupsRes?.data || {};
-
+    const events = (eventsRes && eventsRes.data) || [];
+const stats = (statsRes && statsRes.data) || {};
+const lineups = (lineupsRes && lineupsRes.data) || {};
     const safe = value => escapeHTML(String(value != null ? value : ''));
     const home = match.home_team || 'Home';
     const away = match.away_team || 'Away';
