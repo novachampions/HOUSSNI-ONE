@@ -375,7 +375,7 @@ async function loadXtreamCategories(targetId, type) {
 
   container.querySelectorAll('[data-category-id]').forEach(button => {
     button.addEventListener('click', () => {
-      container.style.display = 'none';
+      container.style.setProperty('display', 'none', 'important');
       backButton.style.display = 'block';
 
       const categoryId = button.dataset.categoryId || null;
