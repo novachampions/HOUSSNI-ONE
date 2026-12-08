@@ -41,7 +41,7 @@ jobs:
 
       - name: Create Android project
         run: |
-                    mkdir -p app/src/main/java/com/houssnione/app
+          mkdir -p app/src/main/java/com/houssnione/app
           mkdir -p app/src/main/res/mipmap-hdpi
           mkdir -p app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/mipmap-xhdpi
