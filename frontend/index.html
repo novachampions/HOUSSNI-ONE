@@ -293,6 +293,29 @@ pointer-events:none;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
   <script>
+window.addEventListener('error', function(e) {
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<div style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;background:#900;color:white;padding:15px;font-size:16px;">ERROR: ' +
+    (e.message || 'Unknown error') +
+    '</div>'
+  );
+});
+setTimeout(function() {
+  if (!window.supabase) {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;background:#900;color:white;padding:15px;">SUPABASE NOT LOADED</div>'
+    );
+  } else {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;background:#064;color:white;padding:15px;">SUPABASE LOADED</div>'
+    );
+  }
+}, 3000);
+  </script>
+  <script>
 (function(){
   var splash = document.getElementById('h1-splash');
   if (!splash) return;
