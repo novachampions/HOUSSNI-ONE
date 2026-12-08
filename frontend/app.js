@@ -1182,7 +1182,7 @@ ${renderSportPlayers(lineups.home && lineups.home.subs)}
       const active = document.querySelector(
         '[data-sport-view].active'
       );
-      const view = active?.dataset.sportView || 'live';
+      const view = (active && active.dataset.sportView) || 'live';
 
       const target = document.getElementById(
         view === 'live' ? 'sportLiveView' :
