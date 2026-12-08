@@ -120,9 +120,8 @@ function renderSportMatches(matches, targetId) {
   const getScore = (match, side) => {
     const team = match[side] || {};
     return (
-      team.score ??
-      match[side + '_score'] ??
-      '-'
+      team.score != null ? team.score :
+(match[side + '_score'] != null ? match[side + '_score'] : '-')
     );
   };
 
