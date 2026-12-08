@@ -481,7 +481,29 @@ const getLiveCategoryImage = (name) => {
   return found ? found.url :
     'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600';
 };
-  
+
+    const getCategoryCard = (category, active = false) => {
+    const name = category ? category.category_name : 'الكل';
+    const image = type === 'live' ? getLiveCategoryImage(name) : '';
+
+    const icon = type === 'series' ? '🎬' :
+                 type === 'movie' ? '🎥' : '📺';
+
+    return `
+      <button class="cat category-card ${active ? 'active' : ''}"
+        data-category-id="${category ? escapeHTML(category.category_id) : ''}">
+        <span class="category-card-art"
+          ${image ? `style="background-image: linear-gradient(to top, rgba(4,15,12,.8), transparent), url('${image}')"` : ''}>
+          ${icon}
+        </span>
+        <span class="category-card-name">${escapeHTML(name)}</span>
+      </button>
+    `;
+  };
+
+  container.innerHTML =
+    getCategoryCard(null, true) +
+    data.map(category => getCategoryCard(category)).join('');
 
   container.querySelectorAll('[data-category-id]').forEach(button => {
     button.addEventListener('click', () => {
