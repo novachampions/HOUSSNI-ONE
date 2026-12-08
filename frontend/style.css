@@ -1994,9 +1994,9 @@ img { max-width: 100%; }
 }
 
 .category-card.active .category-card-art {
-  background:
-    radial-gradient(circle at 70% 25%, rgba(216,180,90,.55), transparent 48%),
-    linear-gradient(135deg, #315d48, #10271e);
+  background-size: cover !important;
+  background-position: center !important;
+  border: 2px solid #d8b45a;
 }
 
 .category-card:focus-visible {
