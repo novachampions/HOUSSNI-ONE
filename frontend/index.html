@@ -302,19 +302,6 @@ window.addEventListener('error', function(e) {
     '</div>'
   );
 });
-setTimeout(function() {
-  if (!window.supabase) {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<div style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;background:#900;color:white;padding:15px;">SUPABASE NOT LOADED</div>'
-    );
-  } else {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<div style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;background:#064;color:white;padding:15px;">SUPABASE LOADED</div>'
-    );
-  }
-}, 3000);
   </script>
   <script>
 (function(){
