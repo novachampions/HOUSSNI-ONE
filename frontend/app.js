@@ -313,10 +313,38 @@ if (sportRefreshBtn) {
 }
   
 
+
 async function loadXtreamCategories(targetId, type) {
   const container = document.getElementById(targetId);
   if (!container) return;
 
+  const action = type === 'movie' ? 'movies' : type;
+  const targetIdForList = type === 'live' ? 'liveChannels' :
+                          type === 'movie' ? 'filmsList' : 'seriesList';
+
+  const target = document.getElementById(targetIdForList);
+  if (!target) return;
+
+  let backButton = document.getElementById(targetId + 'Back');
+
+  if (!backButton) {
+    backButton = document.createElement('button');
+    backButton.id = targetId + 'Back';
+    backButton.type = 'button';
+    backButton.textContent = '← رجوع للتصنيفات';
+    backButton.className = 'primary';
+    backButton.style.display = 'none';
+    container.parentNode.insertBefore(backButton, target);
+
+    backButton.addEventListener('click', () => {
+      container.style.display = '';
+      backButton.style.display = 'none';
+      target.innerHTML = '';
+    });
+  }
+
+  container.style.display = '';
+  backButton.style.display = 'none';
   container.innerHTML = '<p>Chargement des catégories...</p>';
 
   const data = await xtreamRequest(type + '_categories');
@@ -347,24 +375,14 @@ async function loadXtreamCategories(targetId, type) {
 
   container.querySelectorAll('[data-category-id]').forEach(button => {
     button.addEventListener('click', () => {
-      container.querySelectorAll('.category-card').forEach(card => {
-        card.classList.remove('active');
-      });
-
-      button.classList.add('active');
-
-      const action = type === 'movie' ? 'movies' : type;
-      const target = type === 'live' ? 'liveChannels' :
-                     type === 'movie' ? 'filmsList' : 'seriesList';
+      container.style.display = 'none';
+      backButton.style.display = 'block';
 
       const categoryId = button.dataset.categoryId || null;
-      loadXtreamList(action, target, categoryId);
+      loadXtreamList(action, targetIdForList, categoryId);
     });
   });
 }
-
-
-
 
 async function playOnVLC(streamId, extension, contentType, button) {
   if (!streamId) {
