@@ -542,9 +542,9 @@ infoBox.innerHTML = `
               `الحلقة ${episode.episode_num || index + 1}`;
 
             const episodeImage =
-              episode.info?.movie_image ||
-              episode.info?.cover_big ||
-              '';
+  (episode.info && episode.info.movie_image) ||
+  (episode.info && episode.info.cover_big) ||
+  '';
 
             const episodeExtension =
               episode.container_extension || 'mp4';
