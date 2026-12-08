@@ -1238,7 +1238,7 @@ function renderSportPlayers(players) {
 }
 
 function safeSportText(value) {
-  return escapeHTML(String(value ?? ''));
+  return escapeHTML(String(value != null ? value : ''));
 }
 
 // HOUSSNI ONE - ANDROID TV REMOTE OK BUTTON
