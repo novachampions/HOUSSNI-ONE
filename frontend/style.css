@@ -2003,3 +2003,24 @@ img { max-width: 100%; }
   outline: 2px solid #e4bd8b;
   outline-offset: 3px;
    }
+/* CATEGORY CARDS GRID FIX */
+.categories-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow: visible;
+  padding: 12px 0 18px;
+}
+
+.categories-list .category-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 125px;
+  flex: initial;
+}
+
+@media (min-width: 700px) {
+  .categories-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
