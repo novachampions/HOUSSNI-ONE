@@ -1249,22 +1249,26 @@ document.addEventListener('keydown', function (event) {
     event.key === ' ' ||
     event.key === 'Select' ||
     event.key === 'DPAD_CENTER' ||
+    event.code === 'NumpadEnter' ||
     event.keyCode === 23 ||
     event.keyCode === 66;
 
   if (!isOK || event.repeat) return;
 
-  const el = document.activeElement;
+  const selector =
+    'button:not([disabled]), a[href], [role="button"], [tabindex]:not([tabindex="-1"])';
 
-  if (!el || el === document.body) return;
+  const active = document.activeElement;
+  const target = event.target;
 
-  if (
-    el.matches(
-      'button, a[href], [role="button"], [tabindex]:not([tabindex="-1"])'
-    )
-  ) {
-    event.preventDefault();
-    event.stopPropagation();
-    el.click();
-  }
-});
+  const control =
+    (active && active.closest ? active.closest(selector) : null) ||
+    (target && target.closest ? target.closest(selector) : null);
+
+  if (!control) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  control.click();
+}, true);
