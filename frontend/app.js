@@ -1273,3 +1273,130 @@ document.addEventListener('keydown', function (event) {
   event.stopImmediatePropagation();
   control.click();
 }, true);
+// HOUSSNI ONE - LANGUAGE SYSTEM
+const languageSelect = document.getElementById('languageSelect');
+
+const homeTranslations = {
+  ar: {
+    welcome: 'مرحبا بك في',
+    intro: 'اكتشف عالماً من الأفلام والمسلسلات والقنوات والرياضة، بتجربة تجمع الأصالة والحداثة.',
+    movies: 'اكتشف الأفلام',
+    live: 'القنوات المباشرة',
+    discover: 'اكتشف محتواك',
+    search: 'ابحث عن فيلم، مسلسل أو قناة...',
+    searchBtn: 'بحث',
+    browse: 'تصفح حسب اهتمامك',
+    world: 'عالمك الترفيهي',
+    liveTitle: 'البث المباشر',
+    liveDesc: 'قنواتك المفضلة',
+    moviesTitle: 'الأفلام',
+    moviesDesc: 'عالم السينما',
+    seriesTitle: 'المسلسلات',
+    seriesDesc: 'حكايات لا تنتهي',
+    sportsTitle: 'الرياضة',
+    sportsDesc: 'المباريات والنتائج',
+    editorial: 'أكثر من مجرد مشاهدة.',
+    editorialDesc: 'مساحتك الخاصة للاستمتاع بالمحتوى الذي تحبه، في مكان واحد.',
+    home: 'الرئيسية',
+    account: 'الحساب',
+    admin: 'الإدارة'
+  },
+  fr: {
+    welcome: 'Bienvenue sur',
+    intro: 'Découvrez un univers de films, séries, chaînes et sport dans une expérience unique.',
+    movies: 'Découvrir les films',
+    live: 'Chaînes en direct',
+    discover: 'Découvrez votre contenu',
+    search: 'Rechercher un film, une série ou une chaîne...',
+    searchBtn: 'Rechercher',
+    browse: 'Parcourir par catégorie',
+    world: 'Votre univers divertissement',
+    liveTitle: 'TV en direct',
+    liveDesc: 'Vos chaînes préférées',
+    moviesTitle: 'Films',
+    moviesDesc: 'Le monde du cinéma',
+    seriesTitle: 'Séries',
+    seriesDesc: 'Des histoires sans fin',
+    sportsTitle: 'Sport',
+    sportsDesc: 'Matchs et résultats',
+    editorial: 'Bien plus que regarder.',
+    editorialDesc: 'Votre espace pour profiter de vos contenus préférés.',
+    home: 'Accueil',
+    account: 'Compte',
+    admin: 'Admin'
+  },
+  en: {
+    welcome: 'Welcome to',
+    intro: 'Discover a world of movies, series, live channels and sports in one unique experience.',
+    movies: 'Explore movies',
+    live: 'Live channels',
+    discover: 'Discover your content',
+    search: 'Search for a movie, series or channel...',
+    searchBtn: 'Search',
+    browse: 'Browse by category',
+    world: 'Your entertainment world',
+    liveTitle: 'Live TV',
+    liveDesc: 'Your favorite channels',
+    moviesTitle: 'Movies',
+    moviesDesc: 'The world of cinema',
+    seriesTitle: 'Series',
+    seriesDesc: 'Stories without end',
+    sportsTitle: 'Sports',
+    sportsDesc: 'Matches and results',
+    editorial: 'More than just watching.',
+    editorialDesc: 'Your space to enjoy the content you love, all in one place.',
+    home: 'Home',
+    account: 'Account',
+    admin: 'Admin'
+  }
+};
+
+function applyHomeLanguage(lang) {
+  const t = homeTranslations[lang] || homeTranslations.ar;
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  const setText = (selector, value) => {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = value;
+  };
+
+  setText('.home-intro h1', t.welcome + ' HOUSSNI ONE');
+  setText('.home-intro-content > p', t.intro);
+  setText('.home-main-btn', t.movies);
+  setText('.home-secondary-btn', t.live);
+  setText('.home-search-area .home-section-label > span', t.discover);
+  setText('#searchBtn', t.searchBtn);
+  setText('.home-heading .home-overline', t.browse);
+  setText('.home-heading h2', t.world);
+  setText('.home-live .home-category-title', t.liveTitle);
+  setText('.home-live small', t.liveDesc);
+  setText('.home-movies .home-category-title', t.moviesTitle);
+  setText('.home-movies small', t.moviesDesc);
+  setText('.home-series .home-category-title', t.seriesTitle);
+  setText('.home-series small', t.seriesDesc);
+  setText('.home-sports .home-category-title', t.sportsTitle);
+  setText('.home-sports small', t.sportsDesc);
+  setText('.home-editorial h2', t.editorial);
+  setText('.home-editorial p', t.editorialDesc);
+
+  const search = document.getElementById('globalSearch');
+  if (search) search.placeholder = t.search;
+
+  const nav = document.querySelectorAll('.bottom-nav .nav-item small');
+  if (nav[0]) nav[0].textContent = t.home;
+  if (nav[1]) nav[1].textContent = t.account;
+  if (nav[2]) nav[2].textContent = t.admin;
+}
+
+if (languageSelect) {
+  const savedLanguage = localStorage.getItem('houssniLanguage') || 'ar';
+  languageSelect.value = savedLanguage;
+  applyHomeLanguage(savedLanguage);
+
+  languageSelect.addEventListener('change', () => {
+    localStorage.setItem('houssniLanguage', languageSelect.value);
+    applyHomeLanguage(languageSelect.value);
+  });
+}
