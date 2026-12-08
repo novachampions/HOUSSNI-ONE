@@ -1160,16 +1160,16 @@ const awayScore = match.away_score != null ? match.away_score : '-';
               <div class="sport-lineups-grid">
                 <div>
                   <h4>${safe(home)} - الأساسيون</h4>
-                  ${renderSportPlayers(lineups.home?.starters)}
-                  <h4>الاحتياط</h4>
-                  ${renderSportPlayers(lineups.home?.subs)}
-                </div>
-                <div>
-                  <h4>${safe(away)} - الأساسيون</h4>
-                  ${renderSportPlayers(lineups.away?.starters)}
-                  <h4>الاحتياط</h4>
-                  ${renderSportPlayers(lineups.away?.subs)}
-                </div>
+                  ${renderSportPlayers(lineups.home && lineups.home.starters)}
+<h4>الاحتياط</h4>
+${renderSportPlayers(lineups.home && lineups.home.subs)}
+</div>
+<div>
+  <h4>${safe(away)} - الأساسيون</h4>
+  ${renderSportPlayers(lineups.away && lineups.away.starters)}
+  <h4>الاحتياط</h4>
+  ${renderSportPlayers(lineups.away && lineups.away.subs)}
+</div>
               </div>
             `
             : '<p>التشكيلات غير متوفرة حالياً.</p>'
