@@ -1090,8 +1090,8 @@ async function openSportMatch(matchId) {
       : '<div class="sport-team-logo sport-logo-placeholder">⚽</div>';
 
     const status = match.minute || match.status || '';
-    const homeScore = match.home_score ?? '-';
-    const awayScore = match.away_score ?? '-';
+   const homeScore = match.home_score != null ? match.home_score : '-';
+const awayScore = match.away_score != null ? match.away_score : '-';
 
     details.innerHTML = `
       <button class="sport-back-btn" id="sportBackBtn">
