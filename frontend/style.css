@@ -2024,3 +2024,36 @@ img { max-width: 100%; }
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* HOUSSNI ONE — SERIES CATEGORY PHOTO */
+#seriesCategories .category-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 145px;
+  padding: 8px;
+  background: #071b17;
+}
+
+#seriesCategories .category-card-art {
+  height: 100px;
+  background-image:
+    linear-gradient(to top, rgba(4,15,12,.88), rgba(4,15,12,.12)),
+    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(216,180,90,.25);
+}
+
+#seriesCategories .category-card-name {
+  position: relative;
+  z-index: 1;
+  padding: 5px 2px;
+  color: #fff;
+  text-shadow: 0 2px 5px #000;
+}
+
+#seriesCategories .category-card.active .category-card-art {
+  border: 2px solid #d8b45a;
+  background-image:
+    linear-gradient(to top, rgba(4,15,12,.75), rgba(4,15,12,.05)),
+    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600");
+}
