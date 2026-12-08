@@ -824,7 +824,7 @@ async function refreshSession() {
 
     if (profileError) throw profileError;
 
-    currentRole = String(profile?.role || 'user').toLowerCase();
+    currentRole = String((profile && profile.role) || 'user').toLowerCase();
 
     if (noteEl) {
       noteEl.textContent =
