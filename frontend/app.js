@@ -1144,7 +1144,7 @@ const awayScore = match.away_score != null ? match.away_score : '-';
                 return `
                   <div class="sport-stat-row">
                     <b>${safe(value)}</b>
-                    <span>${safe(key.replaceAll('_', ' '))}</span>
+                    <span>${safe(key.split('_').join(' '))}</span>
                     <b>${safe(awayValue)}</b>
                   </div>
                 `;
