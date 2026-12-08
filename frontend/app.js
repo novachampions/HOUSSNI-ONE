@@ -804,7 +804,7 @@ async function refreshSession() {
     const { data, error } = await sb.auth.getSession();
     if (error) throw error;
 
-    currentUser = data.session?.user || null;
+    currentUser = (data.session && data.session.user) || null;
     currentRole = 'user';
 
     const adminNav = document.getElementById('adminNav');
