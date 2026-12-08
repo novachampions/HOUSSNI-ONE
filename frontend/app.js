@@ -310,6 +310,7 @@ if (sportRefreshBtn) {
 
   await loadSportLive();
       }
+}
   
 async function loadXtreamCategories(targetId, type) {
   const container = document.getElementById(targetId);
