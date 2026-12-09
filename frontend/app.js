@@ -1073,33 +1073,7 @@ async function loadUsers() {
       <p>État : ${user.is_active ? 'Actif' : 'Inactif'}</p>
     </div>
   `).join('');
-    list.querySelectorAll('[data-edit-sub]').forEach(button => {
-    button.onclick = () => {
-      const sub = subscriptions.find(
-        item => item.user_id === button.dataset.editSub
-      );
-      if (!sub) return;
-
-      document.getElementById('subscriptionUser').value = sub.user_id;
-      document.getElementById('subscriptionPlan').value = sub.plan_name;
-      document.getElementById('subscriptionStatus').value = sub.status;
-
-      const toLocal = date => {
-        const d = new Date(date);
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-        return d.toISOString().slice(0, 16);
-      };
-
-      document.getElementById('subscriptionStart').value =
-        toLocal(sub.starts_at);
-      document.getElementById('subscriptionEnd').value =
-        toLocal(sub.expires_at);
-
-      document.getElementById('subscriptionUser').scrollIntoView({
-        behavior: 'smooth',
-        block: 'center'
-      });
-
+  
       note('Modifiez les informations puis enregistrez.');
     };
   });
