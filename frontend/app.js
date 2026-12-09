@@ -990,8 +990,25 @@ document.getElementById('homeLink').onclick = event => {
   show('homeScreen');
 };
 
-document.querySelectorAll('.nav-item[data-screen]').forEach(button => {
-  button.onclick = () => show(button.dataset.screen);
+ document.querySelectorAll('.nav-item[data-screen]').forEach(button => {
+  button.onclick = async () => {
+    const screen = button.dataset.screen;
+
+    if (screen === 'authScreen' || screen === 'accountScreen') {
+      await refreshSession();
+
+      if (currentUser) {
+        show('accountScreen');
+        await loadAccountInfo();
+      } else {
+        show('authScreen');
+      }
+
+      return;
+    }
+
+    show(screen);
+  };
 });
 
 
