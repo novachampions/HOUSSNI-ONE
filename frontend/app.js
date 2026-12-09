@@ -876,11 +876,7 @@ async function refreshSession() {
 
     currentRole = String((profile && profile.role) || 'user').toLowerCase();
 
-    if (noteEl) {
-      noteEl.textContent =
-        'Connecté : ' + currentUser.email +
-        ' | Rôle : ' + currentRole;
-    }
+    if (noteEl) noteEl.textContent = 'Authentification sécurisée via Supabase.';
 
     if (adminNav) {
       adminNav.style.display = currentRole === 'admin' ? '' : 'none';
