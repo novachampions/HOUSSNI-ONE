@@ -360,10 +360,11 @@ async function loadXtreamCategories(targetId, type) {
 
     const getCategoryCard = (category, active = false) => {
     const name = category ? category.category_name : 'الكل';
-    const image = type === 'live' ? './live-category-lion.png' : '';
+    const image = type === 'live'
+  ? './live-category-lion.png'
+  : './movies-series-lion.png';
 
-    const icon = type === 'live' ? '' :
-             type === 'series' ? '🎬' : '🎥';
+    const icon = '';
 
     return `
       <button class="cat category-card ${active ? 'active' : ''}"
