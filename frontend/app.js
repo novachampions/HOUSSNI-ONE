@@ -1106,7 +1106,8 @@ document.getElementById('signupBtn').onclick = async () => {
 
   if (data.session) {
     await refreshSession();
-    show('homeScreen');
+    show('accountScreen');
+await loadAccountInfo();
     note('Compte créé et connecté.');
   } else {
     note('Compte créé. Vérifiez votre e-mail.');
