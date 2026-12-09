@@ -1075,6 +1075,89 @@ async function loadUsers() {
   `).join('');
 }
 
+async function loadSubscriptions() {
+  const message = document.getElementById('subscriptionsMessage');
+  const list = document.getElementById('subscriptionsList');
+  const userSelect = document.getElementById('subscriptionUser');
+
+  if (!currentUser || currentRole !== 'admin') {
+    message.textContent = 'Accès administrateur requis.';
+    return;
+  }
+
+  message.textContent = 'Chargement...';
+  list.innerHTML = '';
+
+  const [usersResult, subsResult] = await Promise.all([
+    sb.from('profiles')
+      .select('id, display_name, email')
+      .order('display_name'),
+
+    sb.from('subscriptions')
+      .select('user_id, plan_name, status, starts_at, expires_at')
+      .order('expires_at', { ascending: true })
+  ]);
+
+  if (usersResult.error || subsResult.error) {
+    message.textContent = 'Erreur : ' +
+      (usersResult.error || subsResult.error).message;
+    return;
+  }
+
+  const users = usersResult.data || [];
+  const subscriptions = subsResult.data || [];
+
+  userSelect.innerHTML =
+    '<option value="">Choisir un utilisateur</option>' +
+    users.map(user => `
+      <option value="${escapeHTML(user.id)}">
+        ${escapeHTML(user.display_name || user.email || user.id)}
+      </option>
+    `).join('');
+
+  const userMap = {};
+  users.forEach(user => userMap[user.id] =
+    user.display_name || user.email || user.id
+  );
+
+  message.textContent =
+    subscriptions.length + ' abonnement(s) trouvé(s).';
+
+  list.innerHTML = subscriptions.map(sub => {
+    const expired = new Date(sub.expires_at) <= new Date();
+    const status = expired && sub.status === 'active'
+      ? 'Expiré'
+      : sub.status;
+
+    return `
+      <div class="admin-section">
+        <b>${escapeHTML(userMap[sub.user_id] || sub.user_id)}</b>
+        <p>Formule : ${escapeHTML(sub.plan_name)}</p>
+        <p>Statut : ${escapeHTML(status)}</p>
+        <p>Début : ${new Date(sub.starts_at).toLocaleString()}</p>
+        <p>Expiration : ${new Date(sub.expires_at).toLocaleString()}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('subscriptionsBtn').onclick = async () => {
+  await refreshSession();
+
+  if (!currentUser || currentRole !== 'admin') {
+    note('Accès administrateur requis.');
+    return;
+  }
+
+  show('subscriptionsScreen');
+  await loadSubscriptions();
+};
+
+document.getElementById('subscriptionsBack').onclick =
+  () => show('adminScreen');
+
+document.getElementById('refreshSubscriptions').onclick =
+  loadSubscriptions;
 document.getElementById('usersBtn').onclick = async () => {
   await refreshSession();
 
