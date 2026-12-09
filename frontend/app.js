@@ -1129,13 +1129,25 @@ async function loadSubscriptions() {
       ? 'Expiré'
       : sub.status;
 
-    return `
+        return `
       <div class="admin-section">
         <b>${escapeHTML(userMap[sub.user_id] || sub.user_id)}</b>
         <p>Formule : ${escapeHTML(sub.plan_name)}</p>
         <p>Statut : ${escapeHTML(status)}</p>
         <p>Début : ${new Date(sub.starts_at).toLocaleString()}</p>
         <p>Expiration : ${new Date(sub.expires_at).toLocaleString()}</p>
+
+        <button class="primary" data-edit-sub="${escapeHTML(sub.user_id)}">
+          Modifier
+        </button>
+
+        <button class="primary" data-extend-sub="${escapeHTML(sub.user_id)}">
+          +30 jours
+        </button>
+
+        <button class="logout" data-cancel-sub="${escapeHTML(sub.user_id)}">
+          Annuler
+        </button>
       </div>
     `;
   }).join('');
