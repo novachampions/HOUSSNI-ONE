@@ -406,7 +406,7 @@ async function playOnVLC(streamId, extension, contentType, button) {
     const result = await xtreamRequest('play', null, {
       streamId: String(streamId),
       contentType,
-      extension: extension || 'mp4'
+      extension: extension || (contentType === 'live' ? 'ts' : 'mp4')
     });
 
     if (!result || !result.url) {
