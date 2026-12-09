@@ -1084,10 +1084,7 @@ if (servers.error) {
   return;
 }
 
-    if (error) {
-      if (status) status.textContent = 'Erreur statistiques : ' + error.message;
-      return;
-    }
+    
 
     document.getElementById('adminUsersCount').textContent = users.count ?? 0;
     document.getElementById('adminSubscriptionsCount').textContent = subscriptions.count ?? 0;
