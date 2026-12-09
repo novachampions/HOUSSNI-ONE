@@ -1076,7 +1076,8 @@ document.getElementById('loginBtn').onclick = async () => {
 
   await refreshSession();
   note('Connexion réussie.');
-  show('homeScreen');
+  show('accountScreen');
+await loadAccountInfo();
 };
 
 document.getElementById('signupBtn').onclick = async () => {
