@@ -1060,6 +1060,19 @@ document.getElementById('adminNav').onclick = async () => {
   await loadAdminStats();
 };
 
+document.getElementById('accountLogout').onclick = async () => {
+  const { error } = await sb.auth.signOut();
+
+  if (error) {
+    note('تعذر تسجيل الخروج: ' + error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentRole = 'user';
+  show('homeScreen');
+  note('تم تسجيل الخروج.');
+};
 document.getElementById('adminBack').onclick = () => show('homeScreen');
 
 document.getElementById('showSignup').onclick = () => {
