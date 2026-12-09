@@ -1043,41 +1043,49 @@ function escapeHTML(value) {
 }
 
 
+
 async function loadAdminStats() {
-  if (!currentUser || currentRole !== 'admin') return;
+  const status = document.getElementById('adminStatsStatus');
 
-  const now = new Date().toISOString();
-
-  const [users, subscriptions, servers] = await Promise.all([
-    sb.from('profiles')
-      .select('id', { count: 'exact', head: true }),
-
-    sb.from('subscriptions')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'active')
-      .or(`starts_at.is.null,starts_at.lte.${now}`)
-      .or(`expires_at.is.null,expires_at.gt.${now}`),
-
-    sb.from('server_configs')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_active', true)
-  ]);
-
-  if (users.error || subscriptions.error || servers.error) {
-    console.error('Admin stats error:', users.error || subscriptions.error || servers.error);
+  if (!currentUser || currentRole !== 'admin') {
+    if (status) status.textContent = 'Accès administrateur requis.';
     return;
   }
 
-  const userCount = document.getElementById('adminUsersCount');
-  const subscriptionCount = document.getElementById('adminSubscriptionsCount');
-  const serverCount = document.getElementById('adminServersCount');
-  const status = document.getElementById('adminStatsStatus');
+  if (status) status.textContent = 'Chargement des statistiques...';
 
-  if (userCount) userCount.textContent = users.count ?? 0;
-  if (subscriptionCount) subscriptionCount.textContent = subscriptions.count ?? 0;
-  if (serverCount) serverCount.textContent = servers.count ?? 0;
-  if (status) status.textContent = 'CONNECTÉ · DONNÉES ACTUALISÉES';
+  try {
+    const now = new Date().toISOString();
+
+    const [users, subscriptions, servers] = await Promise.all([
+      sb.from('profiles').select('id', { count: 'exact', head: true }),
+      sb.from('subscriptions')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'active')
+        .or(`starts_at.is.null,starts_at.lte.${now}`)
+        .or(`expires_at.is.null,expires_at.gt.${now}`),
+      sb.from('server_configs')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_active', true)
+    ]);
+
+    const error = users.error || subscriptions.error || servers.error;
+
+    if (error) {
+      if (status) status.textContent = 'Erreur statistiques : ' + error.message;
+      return;
+    }
+
+    document.getElementById('adminUsersCount').textContent = users.count ?? 0;
+    document.getElementById('adminSubscriptionsCount').textContent = subscriptions.count ?? 0;
+    document.getElementById('adminServersCount').textContent = servers.count ?? 0;
+
+    if (status) status.textContent = 'Statistiques actualisées.';
+  } catch (error) {
+    if (status) status.textContent = 'Erreur : ' + error.message;
+  }
 }
+
 
 async function loadUsers() {
   const list = document.getElementById('usersList');
