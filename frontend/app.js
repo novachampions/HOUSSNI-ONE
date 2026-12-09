@@ -888,7 +888,16 @@ async function refreshSession() {
   }
 }
 
-document.getElementById('openLogin').onclick = () => show('authScreen');
+document.getElementById('openLogin').onclick = async () => {
+  await refreshSession();
+
+  if (currentUser) {
+    show('accountScreen');
+    await loadAccountInfo();
+  } else {
+    show('authScreen');
+  }
+};
 
 document.getElementById('homeLink').onclick = event => {
   event.preventDefault();
