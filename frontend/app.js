@@ -948,7 +948,8 @@ document.getElementById('adminNav').onclick = async () => {
     return;
   }
 
-  show('adminScreen');
+    show('adminScreen');
+  await loadAdminStats();
 };
 
 document.getElementById('adminBack').onclick = () => show('homeScreen');
