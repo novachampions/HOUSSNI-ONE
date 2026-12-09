@@ -359,7 +359,12 @@ pointer-events:none;
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.46.2/dist/umd/supabase.js"
 ></script>
-<script src="app.js?v=3"></script>
+<script>
+window.addEventListener('error', function(e) {
+  alert('HOUSSNI ONE ERROR: ' + (e.message || 'Unknown error'));
+});
+</script>
+<script src="app.js?v=4"></script>
   <script>
 window.addEventListener('error', function(e) {
   document.body.insertAdjacentHTML(
