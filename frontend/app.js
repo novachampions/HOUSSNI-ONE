@@ -362,7 +362,7 @@ async function loadXtreamCategories(targetId, type) {
     const name = category ? category.category_name : 'الكل';
     const image = type === 'live'
   ? './live-category-lion.png'
-  : './movies-series-lion.png';
+  : './movie-series-lion.png'
 
     const icon = '';
 
