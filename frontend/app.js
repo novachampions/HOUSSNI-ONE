@@ -899,6 +899,92 @@ document.getElementById('openLogin').onclick = async () => {
   }
 };
 
+async function loadAccountInfo() {
+  const container = document.getElementById('accountInfo');
+
+  if (!currentUser) {
+    show('authScreen');
+    return;
+  }
+
+  container.innerHTML = '<p>Chargement du compte...</p>';
+
+  try {
+    const [profileResult, subscriptionResult] = await Promise.all([
+      sb.from('profiles')
+        .select('display_name, email, role, is_active, created_at')
+        .eq('id', currentUser.id)
+        .maybeSingle(),
+
+      sb.from('subscriptions')
+        .select('plan_name, status, starts_at, expires_at, created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    ]);
+
+    if (profileResult.error) throw profileResult.error;
+    if (subscriptionResult.error) throw subscriptionResult.error;
+
+    const profile = profileResult.data || {};
+    const sub = subscriptionResult.data;
+
+    const date = value => value
+      ? new Date(value).toLocaleDateString('fr-FR')
+      : '—';
+
+    const accountActive = profile.is_active !== false;
+
+    let subStatus = 'لا يوجد اشتراك';
+    let subClass = 'account-bad';
+
+    if (sub) {
+      const now = Date.now();
+      const started = !sub.starts_at || new Date(sub.starts_at).getTime() <= now;
+      const notExpired = !sub.expires_at || new Date(sub.expires_at).getTime() > now;
+
+      if (sub.status === 'active' && started && notExpired) {
+        subStatus = 'نشط';
+        subClass = 'account-good';
+      } else if (sub.status === 'cancelled') {
+        subStatus = 'ملغى';
+      } else if (sub.status === 'pending') {
+        subStatus = 'في الانتظار';
+      } else {
+        subStatus = 'منتهي';
+      }
+    }
+
+    container.innerHTML = `
+      <div class="account-profile-card">
+        <div class="account-avatar">♙</div>
+        <div>
+          <small>HOUSSNI ONE MEMBER</small>
+          <h2>${escapeHTML(profile.display_name || 'مستخدم')}</h2>
+          <p>${escapeHTML(profile.email || currentUser.email || '')}</p>
+        </div>
+      </div>
+
+      <div class="account-info-card">
+        <h3>معلومات الحساب</h3>
+        <div class="account-info-row"><span>تاريخ الإنشاء</span><b>${date(profile.created_at)}</b></div>
+        <div class="account-info-row"><span>حالة الحساب</span><b class="${accountActive ? 'account-good' : 'account-bad'}">${accountActive ? 'نشط' : 'غير نشط'}</b></div>
+      </div>
+
+      <div class="account-info-card">
+        <h3>الاشتراك</h3>
+        <div class="account-info-row"><span>الباقة</span><b>${escapeHTML(sub?.plan_name || 'بدون اشتراك')}</b></div>
+        <div class="account-info-row"><span>تاريخ البداية</span><b>${date(sub?.starts_at)}</b></div>
+        <div class="account-info-row"><span>تاريخ النهاية</span><b>${date(sub?.expires_at)}</b></div>
+        <div class="account-info-row"><span>حالة الاشتراك</span><b class="${subClass}">${subStatus}</b></div>
+      </div>
+    `;
+  } catch (error) {
+    console.error('Account error:', error);
+    container.innerHTML = '<p>تعذر تحميل معلومات الحساب.</p>';
+  }
+}
 document.getElementById('homeLink').onclick = event => {
   event.preventDefault();
   show('homeScreen');
