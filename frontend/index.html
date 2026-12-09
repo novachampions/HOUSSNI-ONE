@@ -298,6 +298,62 @@ pointer-events:none;
     </div>
   </div>
   </section>
+  <section class="screen" id="subscriptionsScreen">
+  <div class="admin-shell">
+    <div class="admin-top">
+      <div>
+        <small>HOUSSNI ONE / SUBSCRIPTIONS</small>
+        <h1>Gestion des abonnements</h1>
+      </div>
+      <button id="subscriptionsBack">← Admin</button>
+    </div>
+
+    <div class="admin-section">
+      <h2>Liste des abonnements</h2>
+      <p id="subscriptionsMessage">Chargement...</p>
+      <div id="subscriptionsList"></div>
+      <button class="primary" id="refreshSubscriptions">Actualiser</button>
+    </div>
+
+    <div class="admin-section">
+      <h2>Activer ou modifier un abonnement</h2>
+
+      <label class="field">
+        <span>Utilisateur</span>
+        <select id="subscriptionUser">
+          <option value="">Choisir un utilisateur</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Formule</span>
+        <input id="subscriptionPlan" value="Premium 30 Days">
+      </label>
+
+      <label class="field">
+        <span>Date de début</span>
+        <input type="datetime-local" id="subscriptionStart">
+      </label>
+
+      <label class="field">
+        <span>Date d'expiration</span>
+        <input type="datetime-local" id="subscriptionEnd">
+      </label>
+
+      <label class="field">
+        <span>Statut</span>
+        <select id="subscriptionStatus">
+          <option value="active">Actif</option>
+          <option value="pending">En attente</option>
+          <option value="cancelled">Annulé</option>
+          <option value="expired">Expiré</option>
+        </select>
+      </label>
+
+      <button class="primary" id="saveSubscription">Enregistrer l'abonnement</button>
+    </div>
+  </div>
+  </section>
 </main>
 <nav class="bottom-nav"><button class="nav-item selected" data-screen="homeScreen"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-screen="authScreen"><span>♙</span><small>Compte</small></button><button class="nav-item" id="adminNav"><span>⚙</span><small>Admin</small></button></nav>
 <div class="toast" id="toast"></div>
