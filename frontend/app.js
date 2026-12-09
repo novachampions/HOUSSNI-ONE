@@ -1069,7 +1069,20 @@ async function loadAdminStats() {
         .eq('is_active', true)
     ]);
 
-    const error = users.error || subscriptions.error || servers.error;
+    if (users.error) {
+  status.textContent = 'PROFILES: ' + users.error.message;
+  return;
+}
+
+if (subscriptions.error) {
+  status.textContent = 'SUBSCRIPTIONS: ' + subscriptions.error.message;
+  return;
+}
+
+if (servers.error) {
+  status.textContent = 'SERVERS: ' + servers.error.message;
+  return;
+}
 
     if (error) {
       if (status) status.textContent = 'Erreur statistiques : ' + error.message;
