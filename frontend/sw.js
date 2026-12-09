@@ -1,5 +1,5 @@
 
-const CACHE = 'houssni-one-v4';
+const CACHE = 'houssni-one-v5';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.json'];
 
 self.addEventListener('install', event => {
