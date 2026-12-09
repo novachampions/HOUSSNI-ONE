@@ -1144,6 +1144,7 @@ async function loadUsers() {
   });
 }
 
+
 async function loadSubscriptions() {
   const message = document.getElementById('subscriptionsMessage');
   const list = document.getElementById('subscriptionsList');
@@ -1185,9 +1186,9 @@ async function loadSubscriptions() {
     `).join('');
 
   const userMap = {};
-  users.forEach(user => userMap[user.id] =
-    user.display_name || user.email || user.id
-  );
+  users.forEach(user => {
+    userMap[user.id] = user.display_name || user.email || user.id;
+  });
 
   message.textContent =
     subscriptions.length + ' abonnement(s) trouvé(s).';
@@ -1198,29 +1199,115 @@ async function loadSubscriptions() {
       ? 'Expiré'
       : sub.status;
 
-        return `
+    return `
       <div class="admin-section">
         <b>${escapeHTML(userMap[sub.user_id] || sub.user_id)}</b>
         <p>Formule : ${escapeHTML(sub.plan_name)}</p>
         <p>Statut : ${escapeHTML(status)}</p>
         <p>Début : ${new Date(sub.starts_at).toLocaleString()}</p>
         <p>Expiration : ${new Date(sub.expires_at).toLocaleString()}</p>
-
-        <button class="primary" data-edit-sub="${escapeHTML(sub.user_id)}">
-          Modifier
-        </button>
-
-        <button class="primary" data-extend-sub="${escapeHTML(sub.user_id)}">
-          +30 jours
-        </button>
-
-        <button class="logout" data-cancel-sub="${escapeHTML(sub.user_id)}">
-          Annuler
-        </button>
+        <button class="primary" data-edit-sub="${escapeHTML(sub.user_id)}">Modifier</button>
+        <button class="primary" data-extend-sub="${escapeHTML(sub.user_id)}">+30 jours</button>
+        <button class="logout" data-cancel-sub="${escapeHTML(sub.user_id)}">Annuler</button>
       </div>
     `;
   }).join('');
+
+  list.querySelectorAll('[data-edit-sub]').forEach(button => {
+    button.onclick = () => {
+      const sub = subscriptions.find(
+        item => item.user_id === button.dataset.editSub
+      );
+      if (!sub) return;
+
+      document.getElementById('subscriptionUser').value = sub.user_id;
+      document.getElementById('subscriptionPlan').value = sub.plan_name;
+      document.getElementById('subscriptionStatus').value = sub.status;
+
+      const toLocal = date => {
+        const d = new Date(date);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
+      };
+
+      document.getElementById('subscriptionStart').value = toLocal(sub.starts_at);
+      document.getElementById('subscriptionEnd').value = toLocal(sub.expires_at);
+
+      document.getElementById('subscriptionUser').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+
+      note('Modifiez les informations puis enregistrez.');
+    };
+  });
+
+  list.querySelectorAll('[data-extend-sub]').forEach(button => {
+    button.onclick = async () => {
+      const sub = subscriptions.find(
+        item => item.user_id === button.dataset.extendSub
+      );
+      if (!sub) return;
+
+      const now = new Date();
+      const oldExpiry = new Date(sub.expires_at);
+      const newExpiry = new Date(
+        Math.max(now.getTime(), oldExpiry.getTime()) +
+        30 * 24 * 60 * 60 * 1000
+      );
+
+      const startDate = new Date(sub.starts_at) > now
+        ? new Date(sub.starts_at)
+        : now;
+
+      if (!confirm('Prolonger cet abonnement de 30 jours ?')) return;
+
+      const { error } = await sb.rpc('admin_set_subscription', {
+        p_user_id: sub.user_id,
+        p_plan_name: sub.plan_name,
+        p_status: 'active',
+        p_starts_at: startDate.toISOString(),
+        p_expires_at: newExpiry.toISOString()
+      });
+
+      if (error) {
+        note('Erreur : ' + error.message);
+        return;
+      }
+
+      note('Abonnement prolongé de 30 jours.');
+      await loadSubscriptions();
+    };
+  });
+
+  list.querySelectorAll('[data-cancel-sub]').forEach(button => {
+    button.onclick = async () => {
+      const sub = subscriptions.find(
+        item => item.user_id === button.dataset.cancelSub
+      );
+      if (!sub) return;
+
+      if (!confirm('Annuler cet abonnement ?')) return;
+
+      const { error } = await sb.rpc('admin_set_subscription', {
+        p_user_id: sub.user_id,
+        p_plan_name: sub.plan_name,
+        p_status: 'cancelled',
+        p_starts_at: sub.starts_at,
+        p_expires_at: sub.expires_at
+      });
+
+      if (error) {
+        note('Erreur : ' + error.message);
+        return;
+      }
+
+      note('Abonnement annulé.');
+      await loadSubscriptions();
+    };
+  });
 }
+
 
 document.getElementById('subscriptionsBtn').onclick = async () => {
   await refreshSession();
