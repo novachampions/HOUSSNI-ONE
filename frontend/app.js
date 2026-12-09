@@ -1158,6 +1158,62 @@ document.getElementById('subscriptionsBack').onclick =
 
 document.getElementById('refreshSubscriptions').onclick =
   loadSubscriptions;
+document.getElementById('saveSubscription').onclick = async () => {
+  await refreshSession();
+
+  if (!currentUser || currentRole !== 'admin') {
+    note('Accès administrateur requis.');
+    return;
+  }
+
+  const userId = document.getElementById('subscriptionUser').value;
+  const plan = document.getElementById('subscriptionPlan').value.trim();
+  const start = document.getElementById('subscriptionStart').value;
+  const end = document.getElementById('subscriptionEnd').value;
+  const status = document.getElementById('subscriptionStatus').value;
+
+  if (!userId || !plan || !start || !end) {
+    note('Veuillez remplir tous les champs.');
+    return;
+  }
+
+  const startsAt = new Date(start);
+  const expiresAt = new Date(end);
+
+  if (
+    Number.isNaN(startsAt.getTime()) ||
+    Number.isNaN(expiresAt.getTime()) ||
+    expiresAt <= startsAt
+  ) {
+    note('Dates invalides.');
+    return;
+  }
+
+  const button = document.getElementById('saveSubscription');
+  button.disabled = true;
+  button.textContent = 'Enregistrement...';
+
+  try {
+    const { error } = await sb.rpc('admin_set_subscription', {
+      p_user_id: userId,
+      p_plan_name: plan,
+      p_status: status,
+      p_starts_at: startsAt.toISOString(),
+      p_expires_at: expiresAt.toISOString()
+    });
+
+    if (error) throw error;
+
+    note('Abonnement enregistré avec succès.');
+    await loadSubscriptions();
+  } catch (error) {
+    console.error('Subscription save error:', error);
+    note('Erreur : ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer l'abonnement";
+  }
+};
 document.getElementById('usersBtn').onclick = async () => {
   await refreshSession();
 
