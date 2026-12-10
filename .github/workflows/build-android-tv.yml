@@ -42,6 +42,8 @@ jobs:
       - name: Create Android TV project
         run: |
           mkdir -p app/src/main/java/com/houssnione/tv
+          mkdir -p app/src/main/assets
+           cp -R frontend/. app/src/main/assets/
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
