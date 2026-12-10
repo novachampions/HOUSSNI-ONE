@@ -504,6 +504,8 @@ async function loadFreeIptv() {
       </div>
     `;
 
+    const playerBox = document.getElementById('freeIptvPlayer');
+if (!playerBox) return;
     const videoContainer = document.createElement('div');
 videoContainer.id = 'freeIptvVideoContainer';
 videoContainer.className = 'shaka-video-container';
