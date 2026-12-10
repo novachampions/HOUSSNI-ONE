@@ -2063,3 +2063,65 @@ img { max-width: 100%; }
   background-position: center !important;
   background-repeat: no-repeat !important;
 }
+/* FREE IPTV CHANNELS */
+.free-iptv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.free-iptv-channel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 65px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.free-iptv-channel:active {
+  transform: scale(0.97);
+}
+
+.free-iptv-channel:hover {
+  border-color: #d8b45a;
+  background: rgba(216, 180, 90, 0.1);
+}
+
+.free-iptv-channel[hidden] {
+  display: none !important;
+}
+
+#freeIptvFilters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+#freeIptvCountry,
+#freeIptvCategory,
+#freeIptvSearch {
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: #171717;
+  color: inherit;
+  font-size: 14px;
+}
+
+@media (max-width: 400px) {
+  .free-iptv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
