@@ -504,13 +504,70 @@ async function loadFreeIptv() {
       </div>
     `;
 
-    content.querySelectorAll('.free-iptv-channel')
-      .forEach(button => {
-        button.addEventListener('click', () => {
-          const channel = channels[Number(button.dataset.index)];
-          window.open(channel.url, '_blank');
+    const video = document.createElement('video');
+
+video.id = 'freeIptvVideo';
+video.controls = true;
+video.autoplay = true;
+video.playsInline = true;
+video.style.width = '100%';
+video.style.aspectRatio = '16 / 9';
+video.style.background = '#000';
+video.style.borderRadius = '14px';
+
+const playerBox = document.getElementById('freeIptvPlayer');
+playerBox.appendChild(video);
+
+content.querySelectorAll('.free-iptv-channel')
+  .forEach(button => {
+    button.addEventListener('click', async () => {
+      const channel = channels[Number(button.dataset.index)];
+
+      try {
+        button.disabled = true;
+
+        if (window.freeIptvShakaPlayer) {
+          await window.freeIptvShakaPlayer.destroy();
+          window.freeIptvShakaPlayer = null;
+        }
+
+        if (!window.shaka) {
+          throw new Error('Shaka Player غير متوفر');
+        }
+
+        shaka.polyfill.installAll();
+
+        const player = new shaka.Player();
+        window.freeIptvShakaPlayer = player;
+
+        await player.attach(video);
+
+        player.addEventListener('error', event => {
+          console.error('Shaka error:', event.detail);
         });
-      });
+
+        const isHLS =
+          channel.url.includes('.m3u8');
+
+        if (
+          isHLS &&
+          video.canPlayType('application/vnd.apple.mpegurl')
+        ) {
+          video.src = channel.url;
+          await video.play();
+        } else {
+          await player.load(channel.url);
+          await video.play();
+        }
+
+      } catch (error) {
+        console.error('FREE IPTV PLAYER:', error);
+        alert('تعذر تشغيل هذه القناة. جرب قناة أخرى.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
 
   } catch (error) {
     console.error('FREE IPTV:', error);
