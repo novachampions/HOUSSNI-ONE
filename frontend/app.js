@@ -636,6 +636,41 @@ video.style.height = '100%';
 video.style.objectFit = 'contain';
 
 videoContainer.appendChild(video);
+    videoContainer.style.position = 'relative';
+
+const fullscreenButton = document.createElement('button');
+fullscreenButton.type = 'button';
+fullscreenButton.innerHTML = '⛶';
+fullscreenButton.title = 'ملء الشاشة';
+
+fullscreenButton.style.cssText = `
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 999;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0,0,0,.75);
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+`;
+
+fullscreenButton.onclick = async () => {
+  try {
+    if (videoContainer.requestFullscreen) {
+      await videoContainer.requestFullscreen();
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  } catch (error) {
+    console.error('Fullscreen error:', error);
+  }
+};
+
+videoContainer.appendChild(fullscreenButton);
 playerBox.appendChild(videoContainer);
 
 content.querySelectorAll('.free-iptv-channel')
