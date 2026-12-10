@@ -298,7 +298,13 @@ pointer-events:none;
 <section class="screen" id="adminScreen"><div class="admin-shell">
 <div class="admin-top"><div><small>HOUSSNI ONE / CONTROL CENTER</small><h1>Administration</h1></div><button class="logout" id="adminBack">← Accueil</button></div>
 <div class="status">MODE DÉMONSTRATION · NON CONNECTÉ</div>
-<div class="stats"><div class="stat"><b>—</b><small>Utilisateurs</small></div><div class="stat"><b>—</b><small>Abonnements actifs</small></div><div class="stat"><b>—</b><small>Serveurs</small></div><div class="stat"><b>—</b><small>État du service</small></div></div>
+<div class="status" id="adminStatsStatus">Chargement des statistiques...</div>
+<div class="stats">
+  <div class="stat"><b id="adminUsersCount">—</b><small>Utilisateurs</small></div>
+  <div class="stat"><b id="adminSubscriptionsCount">—</b><small>Abonnements actifs</small></div>
+  <div class="stat"><b id="adminServersCount">—</b><small>Serveurs actifs</small></div>
+  <div class="stat"><b>—</b><small>État du service</small></div>
+</div>
 <div class="admin-menu"><button id="usersBtn"><strong>♙</strong>Utilisateurs</button><button data-msg="La gestion des abonnements sera activée avec le backend."><strong>◷</strong>Abonnements</button><button data-msg="La configuration des serveurs sera sécurisée côté backend."><strong>⌁</strong>Serveurs</button><button data-msg="Les statistiques seront connectées à la base de données."><strong>▥</strong>Statistiques</button></div>
 <div class="admin-section"><h2>Configuration des serveurs</h2><p>Ajoutez et gérez plusieurs serveurs autorisés. Les adresses et identifiants seront stockés uniquement côté serveur, jamais dans le code de l'application.</p><button class="primary" id="serverInfo">+ Préparer un serveur</button></div>
 <div class="admin-section"><h2>Sécurité</h2><p>Authentification administrateur, rôles, contrôle des accès et journal d'activité seront nécessaires avant l'ouverture de cette interface.</p></div>
