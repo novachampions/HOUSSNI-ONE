@@ -504,19 +504,27 @@ async function loadFreeIptv() {
       </div>
     `;
 
-    const video = document.createElement('video');
+    const videoContainer = document.createElement('div');
+videoContainer.id = 'freeIptvVideoContainer';
+videoContainer.className = 'shaka-video-container';
+videoContainer.style.width = '100%';
+videoContainer.style.aspectRatio = '16 / 9';
+videoContainer.style.background = '#000';
+videoContainer.style.borderRadius = '14px';
+videoContainer.style.overflow = 'hidden';
 
+const video = document.createElement('video');
 video.id = 'freeIptvVideo';
-video.controls = true;
+video.className = 'shaka-video';
 video.autoplay = true;
 video.playsInline = true;
+video.preload = 'metadata';
 video.style.width = '100%';
-video.style.aspectRatio = '16 / 9';
-video.style.background = '#000';
-video.style.borderRadius = '14px';
+video.style.height = '100%';
+video.style.objectFit = 'contain';
 
-const playerBox = document.getElementById('freeIptvPlayer');
-playerBox.appendChild(video);
+videoContainer.appendChild(video);
+playerBox.appendChild(videoContainer);
 
 content.querySelectorAll('.free-iptv-channel')
   .forEach(button => {
