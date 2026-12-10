@@ -662,6 +662,11 @@ fullscreenButton.onclick = async () => {
   try {
     if (videoContainer.requestFullscreen) {
       await videoContainer.requestFullscreen();
+
+      if (screen.orientation?.lock) {
+        await screen.orientation.lock('landscape');
+      }
+
     } else if (video.webkitEnterFullscreen) {
       video.webkitEnterFullscreen();
     }
