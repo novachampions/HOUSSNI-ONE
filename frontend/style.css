@@ -2373,3 +2373,11 @@ img { max-width: 100%; }
     flex-basis: 30px;
   }
 }
+/* تثبيت مشغل الفيديو في أعلى الشاشة */
+.iptv-player-panel {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  margin-bottom: 12px;
+  background: #000;
+}
