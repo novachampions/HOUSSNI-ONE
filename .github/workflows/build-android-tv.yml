@@ -141,7 +141,7 @@ jobs:
               private WebView webView;
 
               private static final String HOME =
-                  "https://novachampions.github.io/HOUSSNI-ONE/frontend/tv.html";
+                  "https://cdn.jsdelivr.net/gh/novachampions/HOUSSNI-ONE@Android-tv/frontend/tv.html";
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
