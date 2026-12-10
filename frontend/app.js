@@ -506,18 +506,33 @@ async function loadFreeIptv() {
       return;
     }
 
+    
     content.innerHTML = `
       <div id="freeIptvPlayer" style="width:100%;margin-bottom:20px;"></div>
-      <h3>القنوات المجانية العالمية</h3>
-      <p>${channels.length} قناة</p>
-      <div class="free-iptv-list">
-        ${channels.map((channel, index) => `
-          <button class="free-iptv-channel" data-index="${index}">
-            📺 ${channel.name}
-          </button>
-        `).join('')}
+
+      <h3>القنوات المجانية العالمية 🌍</h3>
+      <p id="freeIptvCount">${channels.length} قناة</p>
+
+      <input
+        id="freeIptvSearch"
+        type="search"
+        placeholder="🔎 ابحث عن قناة..."
+        style="width:100%;padding:13px;border-radius:10px;margin:12px 0;"
+      >
+
+      <div id="freeIptvFilters">
+        <select id="freeIptvCountry">
+          <option value="">جميع الدول</option>
+        </select>
+
+        <select id="freeIptvCategory">
+          <option value="">جميع التصنيفات</option>
+        </select>
       </div>
+
+      <div id="freeIptvGrid" class="free-iptv-grid"></div>
     `;
+
 
 
     const playerBox = document.getElementById('freeIptvPlayer');
