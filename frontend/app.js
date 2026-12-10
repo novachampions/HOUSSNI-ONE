@@ -536,9 +536,13 @@ content.querySelectorAll('.free-iptv-channel')
       try {
         button.disabled = true;
 
-        if (window.freeIptvShakaPlayer) {
-          await window.freeIptvShakaPlayer.destroy();
-          window.freeIptvShakaPlayer = null;
+        if (window.freeIptvShakaShakaUI) {
+  await window.freeIptvShakaUI.destroy();
+  window.freeIptvShakaShakaUI = null;
+  window.freeIptvShakaPlayer = null;
+} else if (window.freeIptvShakaPlayer) {
+  await window.freeIptvShakaPlayer.destroy();
+  window.freeIptvShakaPlayer = null;
         }
 
         if (!window.shaka) {
