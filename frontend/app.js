@@ -1095,14 +1095,7 @@ document.querySelectorAll('.cat[data-section]').forEach(button => {
   await loadXtreamCategories('liveCategories', 'live');
     }
 if (section === 'freeIptvScreen') {
-  const content = document.getElementById('freeIptvContent');
-
-  if (content) {
-    content.innerHTML = `
-      <p>FREE IPTV</p>
-      <p>القنوات المجانية المستقلة</p>
-    `;
-  }
+  await loadFreeIptv();
 }
     if (section === 'filmsScreen') {
   await loadXtreamCategories('movieCategories', 'movie');
