@@ -550,7 +550,39 @@ content.querySelectorAll('.free-iptv-channel')
         const player = new shaka.Player();
         window.freeIptvShakaPlayer = player;
 
-        await player.attach(video);
+        const shakaUI = new shaka.ui.Overlay(
+  player,
+  videoContainer,
+  video
+);
+
+shakaUI.configure({
+  controlPanelElements: [
+    'play_pause',
+    'time_and_duration',
+    'spacer',
+    'mute',
+    'volume',
+    'fullscreen',
+    'overflow_menu'
+  ],
+
+  overflowMenuButtons: [
+    'quality',
+    'captions',
+    'language',
+    'playback_rate',
+    'picture_in_picture'
+  ],
+
+  addSeekBar: true,
+  addBigPlayButton: true,
+  fadeDelay: 3
+});
+
+window.freeIptvShakaUI = shakaUI;
+
+await player.attach(video);
 
         player.addEventListener('error', event => {
           console.error('Shaka error:', event.detail);
