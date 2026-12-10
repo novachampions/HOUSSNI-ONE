@@ -138,6 +138,9 @@ jobs:
 
           public class MainActivity extends Activity {
               private WebView webView;
+              private View customView;
+          private WebChromeClient.CustomViewCallback customViewCallback;
+          private int originalOrientation;
 
               private static final String HOME =
                   "https://novachampions.github.io/HOUSSNI-ONE/frontend/index.html";
