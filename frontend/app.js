@@ -508,30 +508,46 @@ async function loadFreeIptv() {
 
     
     content.innerHTML = `
-      <div id="freeIptvPlayer" style="width:100%;margin-bottom:20px;"></div>
+  <div class="iptv-shell">
 
-      <h3>القنوات المجانية العالمية 🌍</h3>
-      <p id="freeIptvCount">${channels.length} قناة</p>
-
-      <input
-        id="freeIptvSearch"
-        type="search"
-        placeholder="🔎 ابحث عن قناة..."
-        style="width:100%;padding:13px;border-radius:10px;margin:12px 0;"
-      >
-
-      <div id="freeIptvFilters">
-        <select id="freeIptvCountry">
-          <option value="">جميع الدول</option>
-        </select>
-
-        <select id="freeIptvCategory">
-          <option value="">جميع التصنيفات</option>
-        </select>
+    <div class="iptv-library-head">
+      <div>
+        <span>HOUSSNI ONE</span>
+        <h2>LIVE TV</h2>
       </div>
+      <span class="iptv-live-badge">● LIVE</span>
+    </div>
 
-      <div id="freeIptvGrid" class="free-iptv-grid"></div>
-    `;
+    <div id="freeIptvPlayer" class="iptv-player-panel"></div>
+
+    <div class="iptv-channels-head">
+      <div>
+        <h3>القنوات التلفزيونية</h3>
+        <p>اكتشف قنواتك المفضلة</p>
+      </div>
+      <span id="freeIptvCount">${channels.length} قناة</span>
+    </div>
+
+    <input
+      id="freeIptvSearch"
+      type="search"
+      placeholder="🔎 ابحث عن قناة..."
+    >
+
+    <div id="freeIptvFilters">
+      <select id="freeIptvCountry">
+        <option value="">جميع الدول</option>
+      </select>
+
+      <select id="freeIptvCategory">
+        <option value="">جميع التصنيفات</option>
+      </select>
+    </div>
+
+    <div id="freeIptvGrid" class="free-iptv-grid"></div>
+
+  </div>
+`;
 
 
         const grid = document.getElementById('freeIptvGrid');
