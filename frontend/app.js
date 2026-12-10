@@ -455,7 +455,7 @@ async function loadFreeIptv() {
   content.innerHTML = '<p>Chargement des chaînes gratuites...</p>';
 
   const playlistUrl =
-    'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8';
+    'https://biskyt.github.io/legalFreeIPTVplaylist/live.m3u';
 
   try {
     const response = await fetch(playlistUrl);
