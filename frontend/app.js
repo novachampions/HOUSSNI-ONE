@@ -592,19 +592,8 @@ await player.attach(video);
           console.error('Shaka error:', event.detail);
         });
 
-        const isHLS =
-          channel.url.includes('.m3u8');
-
-        if (
-          isHLS &&
-          video.canPlayType('application/vnd.apple.mpegurl')
-        ) {
-          video.src = channel.url;
-          await video.play();
-        } else {
-          await player.load(channel.url);
-          await video.play();
-        }
+        await player.load(channel.url);
+await video.play();
 
      } catch (error) {
   console.error('FREE IPTV PLAYER:', error);
