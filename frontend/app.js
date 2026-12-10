@@ -606,11 +606,22 @@ await player.attach(video);
           await video.play();
         }
 
-      } catch (error) {
-        console.error('FREE IPTV PLAYER:', error);
-        alert('تعذر تشغيل هذه القناة. جرب قناة أخرى.');
-      } finally {
-        button.disabled = false;
+     } catch (error) {
+  console.error('FREE IPTV PLAYER:', error);
+
+  console.error('ERROR DETAILS:', {
+    message: error?.message,
+    code: error?.code,
+    category: error?.category,
+    data: error?.data
+  });
+
+  alert(
+    'Player Error: ' +
+    (error?.message || error?.code || 'Unknown error')
+  );
+} finally {
+  button.disabled = false;
       }
     });
   });
