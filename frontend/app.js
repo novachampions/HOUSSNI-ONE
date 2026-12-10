@@ -584,7 +584,7 @@ shakaUI.configure({
   fadeDelay: 3
 });
 
-window.freeIptvShakaUI = shakaUI;
+ window.freeIptvShakaShakaUI = shakaUI;
 
 await player.attach(video);
 
