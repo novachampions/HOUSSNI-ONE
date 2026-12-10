@@ -534,6 +534,85 @@ async function loadFreeIptv() {
     `;
 
 
+        const grid = document.getElementById('freeIptvGrid');
+    const searchInput = document.getElementById('freeIptvSearch');
+    const countrySelect = document.getElementById('freeIptvCountry');
+    const categorySelect = document.getElementById('freeIptvCategory');
+    const countLabel = document.getElementById('freeIptvCount');
+
+    const countries = [...new Set(
+      channels.map(c => c.country).filter(Boolean)
+    )].sort();
+
+    const categories = [...new Set(
+      channels.map(c => c.category).filter(Boolean)
+    )].sort();
+
+    countries.forEach(country => {
+      const option = document.createElement('option');
+      option.value = country;
+      option.textContent = country;
+      countrySelect.appendChild(option);
+    });
+
+    categories.forEach(category => {
+      const option = document.createElement('option');
+      option.value = category;
+      option.textContent = category;
+      categorySelect.appendChild(option);
+    });
+
+    channels.forEach((channel, index) => {
+      const button = document.createElement('button');
+      button.className = 'free-iptv-channel';
+      button.dataset.index = index;
+
+      if (channel.logo) {
+        const logo = document.createElement('img');
+        logo.src = channel.logo;
+        logo.alt = '';
+        logo.loading = 'lazy';
+        logo.style.width = '35px';
+        logo.style.height = '35px';
+        logo.style.objectFit = 'contain';
+        logo.style.marginLeft = '10px';
+
+        logo.onerror = () => logo.remove();
+        button.appendChild(logo);
+      }
+
+      const name = document.createElement('span');
+      name.textContent = channel.name;
+      button.appendChild(name);
+
+      grid.appendChild(button);
+    });
+
+    function filterFreeIptvChannels() {
+      const search = searchInput.value.toLowerCase().trim();
+      const country = countrySelect.value;
+      const category = categorySelect.value;
+      let visible = 0;
+
+      grid.querySelectorAll('.free-iptv-channel').forEach(button => {
+        const channel = channels[Number(button.dataset.index)];
+
+        const matches =
+          channel.name.toLowerCase().includes(search) &&
+          (!country || channel.country === country) &&
+          (!category || channel.category === category);
+
+        button.hidden = !matches;
+
+        if (matches) visible++;
+      });
+
+      countLabel.textContent = visible + ' قناة';
+    }
+
+    searchInput.addEventListener('input', filterFreeIptvChannels);
+    countrySelect.addEventListener('change', filterFreeIptvChannels);
+    categorySelect.addEventListener('change', filterFreeIptvChannels);
 
     const playerBox = document.getElementById('freeIptvPlayer');
 if (!playerBox) return;
