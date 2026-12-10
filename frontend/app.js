@@ -599,7 +599,7 @@ await video.play();
   console.error('FREE IPTV PLAYER:', error);
 
   console.error('ERROR DETAILS:', {
-    message: error?.message,
+    message: error?.data?.[1]?.message || error?.message,
     code: error?.code,
     category: error?.category,
     data: error?.data
