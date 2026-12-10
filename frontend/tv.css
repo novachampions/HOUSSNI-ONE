@@ -501,3 +501,659 @@ main {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* =========================================
+   HOUSSNI ONE — ANDROID TV
+   Optimized for TV Box / Android TV
+   ========================================= */
+
+:root {
+  --tv-bg: #071b17;
+  --tv-panel: #102a22;
+  --tv-panel-2: #16372c;
+  --tv-gold: #d8b477;
+  --tv-gold-light: #f0d5a5;
+  --tv-text: #f4eddf;
+  --tv-muted: #b7b5a8;
+  --tv-border: rgba(216,180,119,.28);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background: var(--tv-bg);
+}
+
+body {
+  width: 100%;
+  max-width: none !important;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 0 0 85px !important;
+  overflow-x: hidden;
+  background: var(--tv-bg) !important;
+  color: var(--tv-text);
+  font-size: 16px;
+}
+
+/* HEADER */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: 66px;
+  padding: 0 4%;
+  background: rgba(5,20,16,.97);
+  border-bottom: 1px solid var(--tv-border);
+}
+
+.brand {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.top-actions {
+  gap: 14px;
+}
+
+.icon-btn {
+  width: 43px;
+  height: 43px;
+}
+
+/* SCREENS */
+
+main {
+  width: 100%;
+  min-height: calc(100vh - 150px);
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  min-height: calc(100vh - 150px);
+}
+
+.screen.active {
+  display: block;
+}
+
+/* HOME */
+
+#homeScreen {
+  padding-bottom: 35px;
+}
+
+.home-intro {
+  min-height: 390px;
+  padding: 55px 6%;
+}
+
+.home-intro-content {
+  max-width: 760px;
+}
+
+.home-kicker,
+.home-overline {
+  font-size: 14px;
+}
+
+.home-intro h1 {
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.35;
+  margin: 18px 0;
+}
+
+.home-intro-content > p {
+  max-width: 650px;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.home-intro-actions {
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.home-intro-actions .cat {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 14px;
+}
+
+.home-search-area,
+.home-categories,
+.home-editorial,
+.home-bottom-note {
+  width: 88%;
+  max-width: 1500px;
+  margin: 30px auto;
+}
+
+.home-section-label > span {
+  font-size: 20px;
+}
+
+.home-section-label small {
+  font-size: 11px;
+}
+
+#homeScreen .search-box {
+  min-height: 58px;
+  padding: 7px 12px 7px 18px;
+}
+
+#homeScreen .search-box input {
+  font-size: 16px;
+}
+
+#homeScreen .search-box button {
+  padding: 13px 22px;
+  font-size: 13px;
+}
+
+.home-heading h2 {
+  font-size: 27px;
+}
+
+.home-category-grid {
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 18px;
+}
+
+.home-category-card {
+  min-height: 175px;
+  padding: 22px;
+}
+
+.home-category-icon {
+  font-size: 32px;
+}
+
+.home-category-title {
+  font-size: 19px;
+}
+
+.home-category-card small {
+  font-size: 13px;
+}
+
+.home-editorial {
+  min-height: 180px;
+  padding: 30px;
+}
+
+.home-editorial-text h2 {
+  font-size: 26px;
+}
+
+.home-editorial-text p {
+  font-size: 14px;
+  max-width: 500px;
+}
+
+.home-editorial-seal {
+  width: 90px;
+  height: 90px;
+  font-size: 20px;
+}
+
+/* GENERAL CONTENT */
+
+.admin-shell {
+  width: 100%;
+  max-width: 1600px;
+  margin: auto;
+  padding: 28px 5% 50px !important;
+}
+
+.admin-shell > h1,
+.media-heading h1 {
+  font-size: 28px;
+}
+
+.admin-shell > p,
+.media-heading p {
+  font-size: 14px;
+  color: var(--tv-muted);
+}
+
+.media-heading {
+  margin-bottom: 25px;
+}
+
+.media-heading > span {
+  color: var(--tv-gold);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+/* CATEGORIES */
+
+.categories-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 0 22px;
+}
+
+.categories-list .cat {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--tv-border);
+  border-radius: 9px;
+  background: var(--tv-panel);
+  color: var(--tv-text);
+  font-size: 14px;
+}
+
+/* LIVE CHANNELS */
+
+#liveScreen #liveChannels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  gap: 16px;
+  padding: 12px 0 35px;
+}
+
+#liveScreen #liveChannels .media-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: 12px;
+  background: var(--tv-panel);
+}
+
+#liveScreen #liveChannels .media-card-channel .media-card-art {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 15px;
+}
+
+#liveScreen #liveChannels .media-channel-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#liveScreen #liveChannels .media-card-info {
+  min-height: 0;
+  padding: 12px;
+  gap: 10px;
+}
+
+#liveScreen #liveChannels .media-card-info h3 {
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+#liveScreen #liveChannels .vlc-play-btn {
+  min-height: 42px;
+  font-size: 13px;
+}
+
+/* MOVIES AND SERIES */
+
+.media-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0,1fr)) !important;
+  gap: 18px !important;
+  padding: 18px 0 35px !important;
+}
+
+.media-card {
+  min-width: 0;
+  border-radius: 12px;
+}
+
+.media-card-info {
+  padding: 12px;
+}
+
+.media-card-info h3 {
+  font-size: 14px;
+  min-height: 42px;
+}
+
+.media-card .vlc-play-btn {
+  min-height: 42px;
+  font-size: 13px;
+}
+
+#seriesScreen .admin-shell {
+  padding-top: 28px !important;
+}
+
+#seriesScreen h1 {
+  font-size: 28px;
+}
+
+#seriesDetails {
+  padding-top: 15px;
+}
+
+#backToSeries {
+  min-height: 45px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+/* SERIES EPISODES */
+
+#seriesEpisodes .series-episode-card {
+  grid-template-columns: 95px minmax(0,1fr) auto;
+  gap: 15px;
+  padding: 12px;
+}
+
+#seriesEpisodes .series-episode-card > img,
+#seriesEpisodes .series-episode-placeholder {
+  width: 95px;
+  height: 70px;
+}
+
+#seriesEpisodes .series-episode-info b {
+  font-size: 14px;
+}
+
+#seriesEpisodes .series-episode-play {
+  min-width: 90px;
+  min-height: 42px;
+  font-size: 12px;
+}
+
+/* SPORTS */
+
+.sport-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.sport-tab {
+  min-height: 45px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+.sport-view h2 {
+  font-size: 21px;
+}
+
+.sport-date-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.sport-date-filter input,
+#sportStandingsView select {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+/* AUTHENTICATION */
+
+.auth-wrap {
+  min-height: calc(100vh - 150px);
+  padding: 35px;
+}
+
+.auth-card,
+.admin-card {
+  max-width: 520px;
+  padding: 30px;
+}
+
+.auth-card h1,
+.admin-card h1 {
+  font-size: 27px;
+}
+
+.field span {
+  font-size: 13px;
+}
+
+.field input,
+.field select {
+  min-height: 46px;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.primary {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+/* ADMIN */
+
+.admin-top h1 {
+  font-size: 27px;
+}
+
+.admin-top small {
+  font-size: 11px;
+}
+
+.stats {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 15px;
+}
+
+.stat {
+  padding: 18px;
+}
+
+.stat b {
+  font-size: 27px;
+}
+
+.stat small {
+  font-size: 12px;
+}
+
+.admin-menu {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+}
+
+.admin-menu button {
+  min-height: 100px;
+  padding: 18px;
+  font-size: 14px;
+}
+
+.admin-section {
+  padding: 20px;
+}
+
+.admin-section h2 {
+  font-size: 18px;
+}
+
+.admin-section p {
+  font-size: 13px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  padding: 8px 20px;
+  background: rgba(5,20,16,.98);
+  border-top: 1px solid var(--tv-border);
+}
+
+.nav-item {
+  min-width: 90px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tv-muted);
+}
+
+.nav-item span {
+  font-size: 21px;
+}
+
+.nav-item small {
+  font-size: 11px;
+}
+
+.nav-item.selected {
+  color: var(--tv-gold-light);
+  background: var(--tv-panel);
+  border-color: var(--tv-border);
+}
+
+/* TOAST */
+
+.toast {
+  z-index: 9999;
+  max-width: 80%;
+  font-size: 14px;
+}
+
+/* ANDROID TV REMOTE FOCUS */
+
+button,
+a,
+input,
+select,
+[role="button"],
+.nav-item,
+.media-card {
+  scroll-margin: 100px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tv-gold-light) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 5px rgba(216,180,119,.18) !important;
+}
+
+button:focus,
+a:focus,
+.nav-item:focus,
+.media-card:focus {
+  border-color: var(--tv-gold-light) !important;
+}
+
+button:focus-visible,
+.nav-item:focus-visible {
+  transform: scale(1.035);
+}
+
+/* RESPONSIVE TV SIZES */
+
+@media (min-width: 1600px) {
+  .admin-shell {
+    max-width: 1750px;
+  }
+
+  #liveScreen #liveChannels,
+  .media-grid {
+    grid-template-columns: repeat(6,minmax(0,1fr)) !important;
+  }
+
+  .home-intro {
+    min-height: 450px;
+  }
+}
+
+@media (max-width: 1100px) {
+  #liveScreen #liveChannels,
+  .media-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  }
+
+  .home-category-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .admin-menu {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    padding-bottom: 75px !important;
+  }
+
+  .topbar {
+    height: 60px;
+    padding: 0 14px;
+  }
+
+  .admin-shell {
+    padding: 20px 14px 35px !important;
+  }
+
+  #liveScreen #liveChannels,
+  .media-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .home-intro {
+    min-height: 350px;
+    padding: 35px 20px;
+  }
+
+  .home-intro h1 {
+    font-size: 34px;
+  }
+
+  .home-search-area,
+  .home-categories,
+  .home-editorial,
+  .home-bottom-note {
+    width: calc(100% - 28px);
+  }
+
+  .bottom-nav {
+    min-height: 65px;
+    gap: 8px;
+  }
+
+  .nav-item {
+    min-width: 75px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
