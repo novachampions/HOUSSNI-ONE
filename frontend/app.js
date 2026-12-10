@@ -491,6 +491,7 @@ async function loadFreeIptv() {
     }
 
     content.innerHTML = `
+    <div id="freeIptvPlayer" style="width:100%;margin-bottom:20px;"></div>
       <h3>🇲🇦 القنوات المغربية المجانية</h3>
       <p>${channels.length} قناة</p>
       <div class="free-iptv-list">
