@@ -465,23 +465,39 @@ async function loadFreeIptv() {
     const lines = playlist.split(/\r?\n/);
     const channels = [];
 
-    let currentName = '';
+    
+    let currentChannel = null;
 
     for (const line of lines) {
       const value = line.trim();
 
       if (value.startsWith('#EXTINF')) {
-        currentName = value.split(',').pop().trim();
+        const attrs = {};
+        const regex = /([\w-]+)="([^"]*)"/g;
+        let match;
+
+        while ((match = regex.exec(value)) !== null) {
+          attrs[match[1]] = match[2];
+        }
+
+        currentChannel = {
+          name: value.substring(value.lastIndexOf(',') + 1).trim(),
+          country: attrs['tvg-country'] || '',
+          category: attrs['group-title'] || '',
+          logo: attrs['tvg-logo'] || ''
+        };
+
       } else if (
         value &&
         !value.startsWith('#') &&
-        currentName
+        currentChannel
       ) {
         channels.push({
-          name: currentName,
+          ...currentChannel,
           url: value
         });
-        currentName = '';
+
+        currentChannel = null;
       }
     }
 
@@ -491,18 +507,18 @@ async function loadFreeIptv() {
     }
 
     content.innerHTML = `
-    <div id="freeIptvPlayer" style="width:100%;margin-bottom:20px;"></div>
-      <h3>🇲🇦 القنوات المغربية المجانية</h3>
+      <div id="freeIptvPlayer" style="width:100%;margin-bottom:20px;"></div>
+      <h3>القنوات المجانية العالمية</h3>
       <p>${channels.length} قناة</p>
       <div class="free-iptv-list">
         ${channels.map((channel, index) => `
-          <button class="free-iptv-channel"
-            data-index="${index}">
+          <button class="free-iptv-channel" data-index="${index}">
             📺 ${channel.name}
           </button>
         `).join('')}
       </div>
     `;
+
 
     const playerBox = document.getElementById('freeIptvPlayer');
 if (!playerBox) return;
