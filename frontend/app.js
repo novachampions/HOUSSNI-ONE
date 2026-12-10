@@ -455,7 +455,7 @@ async function loadFreeIptv() {
   content.innerHTML = '<p>Chargement des chaînes gratuites...</p>';
 
   const playlistUrl =
-    'https://iptv-org.github.io/iptv/countries/ma.m3u';
+    'https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ma.m3u';
 
   try {
     const response = await fetch(playlistUrl);
