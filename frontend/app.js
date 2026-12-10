@@ -448,7 +448,75 @@ async function playOnVLC(streamId, extension, contentType, button) {
   }
 }
 
+async function loadFreeIptv() {
+  const content = document.getElementById('freeIptvContent');
+  if (!content) return;
 
+  content.innerHTML = '<p>Chargement des chaînes gratuites...</p>';
+
+  const playlistUrl =
+    'https://iptv-org.github.io/iptv/countries/ma.m3u';
+
+  try {
+    const response = await fetch(playlistUrl);
+    if (!response.ok) throw new Error('Playlist unavailable');
+
+    const playlist = await response.text();
+    const lines = playlist.split(/\r?\n/);
+    const channels = [];
+
+    let currentName = '';
+
+    for (const line of lines) {
+      const value = line.trim();
+
+      if (value.startsWith('#EXTINF')) {
+        currentName = value.split(',').pop().trim();
+      } else if (
+        value &&
+        !value.startsWith('#') &&
+        currentName
+      ) {
+        channels.push({
+          name: currentName,
+          url: value
+        });
+        currentName = '';
+      }
+    }
+
+    if (!channels.length) {
+      content.innerHTML = '<p>ما كايناش قنوات متاحة حالياً.</p>';
+      return;
+    }
+
+    content.innerHTML = `
+      <h3>🇲🇦 القنوات المغربية المجانية</h3>
+      <p>${channels.length} قناة</p>
+      <div class="free-iptv-list">
+        ${channels.map((channel, index) => `
+          <button class="free-iptv-channel"
+            data-index="${index}">
+            📺 ${channel.name}
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    content.querySelectorAll('.free-iptv-channel')
+      .forEach(button => {
+        button.addEventListener('click', () => {
+          const channel = channels[Number(button.dataset.index)];
+          window.open(channel.url, '_blank');
+        });
+      });
+
+  } catch (error) {
+    console.error('FREE IPTV:', error);
+    content.innerHTML =
+      '<p>تعذر تحميل القنوات. حاول مرة أخرى.</p>';
+  }
+}
 async function openSeriesDetails(seriesId, seriesTitle, seriesImage) {
   const home = document.getElementById('seriesHome');
   const details = document.getElementById('seriesDetails');
