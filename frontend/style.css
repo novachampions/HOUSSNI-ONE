@@ -2258,3 +2258,118 @@ img { max-width: 100%; }
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* HOUSSNI ONE — NETFLY STYLE IPTV BROWSER */
+
+.iptv-browser {
+  display: grid;
+  grid-template-columns:  minmax(105px, 30%) minmax(0, 1fr);
+  gap: 10px;
+  direction: ltr;
+  align-items: start;
+}
+
+.iptv-sidebar,
+.iptv-channel-area {
+  min-width: 0;
+  direction: rtl;
+  border: 1px solid rgba(216,180,90,.18);
+  border-radius: 13px;
+  background: linear-gradient(160deg,#102a22,#071711);
+}
+
+.iptv-sidebar {
+  padding: 10px 7px;
+  position: sticky;
+  top: 75px;
+}
+
+.iptv-sidebar h3 {
+  margin: 3px 4px 12px;
+  padding-bottom: 10px;
+  color: #d8b45a;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(216,180,90,.2);
+}
+
+#freeIptvNav h4 {
+  margin: 15px 4px 7px;
+  color: #b9a477;
+  font-size: 10px;
+}
+
+.iptv-nav-item {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  margin: 4px 0;
+  padding: 8px 7px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #e8e1d4;
+  text-align: right;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.iptv-nav-item.active {
+  color: #f2d49a;
+  background: rgba(216,180,90,.13);
+  border-color: rgba(216,180,90,.5);
+}
+
+.iptv-channel-area {
+  padding: 10px;
+}
+
+.iptv-channel-area .iptv-channels-head {
+  margin-bottom: 8px;
+}
+
+.iptv-channel-area .free-iptv-grid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.iptv-channel-area .free-iptv-channel {
+  min-height: 60px;
+  justify-content: flex-start;
+  padding: 8px;
+}
+
+.iptv-old-filters[hidden] {
+  display: none !important;
+}
+
+@media(max-width:380px) {
+  .iptv-browser {
+    grid-template-columns: minmax(92px, 29%) minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .iptv-sidebar {
+    padding: 8px 5px;
+  }
+
+  .iptv-channel-area {
+    padding: 7px;
+  }
+
+  .iptv-nav-item {
+    padding: 7px 5px;
+    font-size: 9px;
+  }
+
+  .iptv-channel-area .free-iptv-channel {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .iptv-channel-area .free-iptv-channel img {
+    width: 30px !important;
+    height: 30px !important;
+    flex-basis: 30px;
+  }
+}
