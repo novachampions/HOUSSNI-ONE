@@ -413,10 +413,18 @@
     const direction = directions[key];
 
     if (direction) {
-      e.preventDefault();
-      move(direction);
-      return;
-    }
+  e.preventDefault();
+
+  const now = Date.now();
+
+  if (e.repeat && now - lastMoveAt < 140) {
+    return;
+  }
+
+  lastMoveAt = now;
+  move(direction);
+  return;
+}
 
     if (
       key === 'Enter' ||
