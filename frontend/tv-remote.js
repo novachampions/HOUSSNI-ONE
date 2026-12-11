@@ -327,6 +327,21 @@
   }
 
   function goBack() {
+      const categoryBackButtons = [
+    'liveCategoriesBack',
+    'movieCategoriesBack',
+    'seriesCategoriesBack'
+  ];
+
+  for (const id of categoryBackButtons) {
+    const button = document.getElementById(id);
+
+    if (button && visible(button)) {
+      button.click();
+      scheduleFocus();
+      return true;
+    }
+  }
     const details = document.getElementById('seriesDetails');
 
     if (details && visible(details)) {
