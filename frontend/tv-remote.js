@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const SELECTOR = [
+  const FOCUSABLE = [
     'button:not([disabled])',
     'a[href]',
     'input:not([disabled])',
@@ -12,18 +12,16 @@
     '[tabindex]:not([tabindex="-1"])'
   ].join(',');
 
-  const REGION_SELECTORS = [
+  const REGIONS = [
     '#freeIptvNav',
-    '#freeIptvGrid',
+    '.iptv-channel-area',
     '#freeIptvPlayer',
     '#liveCategories',
     '#liveChannels',
     '#movieCategories',
     '#filmsList',
-    '#seriesHome',
     '#seriesDetails',
-    '#seriesList',
-    '#seriesEpisodes',
+    '#seriesHome',
     '.sport-navigation',
     '.sport-view'
   ];
@@ -36,27 +34,40 @@
   }
 
   function visible(el) {
-    if (!el || !el.isConnected) return false;
-    if (el.disabled || el.hidden) return false;
-    if (el.getAttribute('aria-hidden') === 'true') return false;
+    if (!el || !el.isConnected || el.disabled || el.hidden) {
+      return false;
+    }
 
-    const style = getComputedStyle(el);
+    let node = el;
 
-    return (
-      el.getClientRects().length > 0 &&
-      style.display !== 'none' &&
-      style.visibility !== 'hidden'
-    );
+    while (node && node !== document.body) {
+      if (node.hidden || node.getAttribute('aria-hidden') === 'true') {
+        return false;
+      }
+
+      const style = getComputedStyle(node);
+
+      if (
+        style.display === 'none' ||
+        style.visibility === 'hidden'
+      ) {
+        return false;
+      }
+
+      node = node.parentElement;
+    }
+
+    return el.getClientRects().length > 0;
   }
 
   function items(root) {
     if (!root) return [];
 
-    return Array.from(root.querySelectorAll(SELECTOR))
+    return Array.from(root.querySelectorAll(FOCUSABLE))
       .filter(visible);
   }
 
-  function firstVisible(root, selectors) {
+  function first(root, selectors) {
     if (!root) return null;
 
     for (const selector of selectors) {
@@ -65,29 +76,34 @@
       if (visible(found)) return found;
     }
 
-    return null;
+    return items(root)[0] || null;
   }
 
-  function preferredItem(screen) {
+  function focusFirst() {
+    const screen = activeScreen();
+    if (!screen) return;
+
     const priorities = {
       homeScreen: [
         '.home-category-card',
-        '.home-intro-actions button'
+        '.home-intro-actions button',
+        '#globalSearch'
       ],
 
       freeIptvScreen: [
-        '.iptv-nav-item',
         '.free-iptv-channel',
-        '#freeIptvSearch',
-        '#freeIptvVideoContainer button'
+        '.iptv-nav-item',
+        '#freeIptvSearch'
       ],
 
       liveScreen: [
+        '#liveCategoriesBack',
         '#liveCategories button',
         '#liveChannels button'
       ],
 
       filmsScreen: [
+        '#movieCategoriesBack',
         '#movieCategories button',
         '#filmsList button',
         '#filmsList a'
@@ -119,63 +135,73 @@
       ]
     };
 
-    return firstVisible(
-      screen,
-      priorities[screen.id] || [SELECTOR]
-    );
+    const selectors = priorities[screen.id] || [FOCUSABLE];
+    const target = first(screen, selectors);
+
+    if (target) {
+      target.focus();
+      scrollToElement(target);
+    }
   }
 
-  function focusFirst() {
-    const screen = activeScreen();
+  function scrollToElement(el) {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
 
-    if (screen) {
-      const target =
-        preferredItem(screen) ||
-        items(screen)[0];
-
-      if (target) {
-        target.focus();
-        return;
-      }
+    try {
+      el.scrollIntoView({
+        behavior: 'auto',
+        block: 'nearest',
+        inline: 'nearest'
+      });
+    } catch (error) {
+      el.scrollIntoView(false);
     }
-
-    const topbar = document.querySelector('.topbar');
-    const bottom = document.querySelector('.bottom-nav');
-
-    const target =
-      items(topbar)[0] ||
-      items(bottom)[0];
-
-    if (target) target.focus();
   }
 
   function scheduleFocus() {
     clearTimeout(focusTimer);
 
     focusTimer = setTimeout(function () {
-      requestAnimationFrame(function () {
-        const screen = activeScreen();
-        const current = document.activeElement;
+      const screen = activeScreen();
+      const current = document.activeElement;
 
-        if (
-          !screen ||
+      if (
+        screen &&
+        (
           !screen.contains(current) ||
           !visible(current)
-        ) {
-          focusFirst();
-        }
-      });
+        )
+      ) {
+        focusFirst();
+      }
     }, 180);
   }
 
   function getRegion(el, screen) {
     if (!el || !screen) return null;
 
-    for (const selector of REGION_SELECTORS) {
+    const backIds = [
+      'liveCategoriesBack',
+      'movieCategoriesBack',
+      'seriesCategoriesBack'
+    ];
+
+    if (backIds.includes(el.id)) {
+      return { id: 'categoryBack', element: el };
+    }
+
+    for (const selector of REGIONS) {
       const region = el.closest(selector);
 
-      if (region && screen.contains(region) && visible(region)) {
-        return region;
+      if (
+        region &&
+        screen.contains(region) &&
+        visible(region)
+      ) {
+        return {
+          id: selector,
+          element: region
+        };
       }
     }
 
@@ -183,11 +209,11 @@
   }
 
   function center(el) {
-    const rect = el.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
 
     return {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2
+      x: r.left + r.width / 2,
+      y: r.top + r.height / 2
     };
   }
 
@@ -197,7 +223,7 @@
     let bestScore = Infinity;
 
     for (const el of candidates) {
-      if (el === current) continue;
+      if (el === current || !visible(el)) continue;
 
       const b = center(el);
       const dx = b.x - a.x;
@@ -222,7 +248,7 @@
 
       if (primary <= 3) continue;
 
-      const score = primary + secondary * 1.65;
+      const score = primary + secondary * 1.5;
 
       if (score < bestScore) {
         bestScore = score;
@@ -231,6 +257,110 @@
     }
 
     return best;
+  }
+
+  function freeIptvTransition(region, direction, screen) {
+    const nav = screen.querySelector('#freeIptvNav');
+    const channels = screen.querySelector('.iptv-channel-area');
+    const player = screen.querySelector('#freeIptvPlayer');
+
+    if (!region) return null;
+
+    if (region.id === '#freeIptvNav' && direction === 'right') {
+      return first(channels, [
+        '.free-iptv-channel',
+        '#freeIptvSearch'
+      ]);
+    }
+
+    if (region.id === '.iptv-channel-area') {
+      if (direction === 'left') {
+        return first(nav, ['.iptv-nav-item']);
+      }
+
+      if (direction === 'right') {
+        return first(player, ['button', 'video']);
+      }
+    }
+
+    if (region.id === '#freeIptvPlayer' && direction === 'left') {
+      return first(channels, [
+        '.free-iptv-channel',
+        '#freeIptvSearch'
+      ]);
+    }
+
+    return null;
+  }
+
+  function categoryTransition(current, region, direction, screen) {
+    const backIds = {
+      liveScreen: ['liveCategoriesBack', 'liveChannels'],
+      filmsScreen: ['movieCategoriesBack', 'filmsList']
+    };
+
+    const config = backIds[screen.id];
+
+    if (!config) return null;
+
+    const back = document.getElementById(config[0]);
+    const list = document.getElementById(config[1]);
+
+    if (
+      current.id === config[0] &&
+      direction === 'down'
+    ) {
+      return first(list, ['button', 'a[href]']);
+    }
+
+    if (
+      region &&
+      region.element === list &&
+      direction === 'up' &&
+      back &&
+      visible(back)
+    ) {
+      const candidates = items(list);
+      const next = findCandidate(current, candidates, direction);
+
+      if (!next) return back;
+    }
+
+    return null;
+  }
+
+  function sportTransition(region, direction, screen) {
+    const nav = screen.querySelector('.sport-navigation');
+    const views = Array.from(
+      screen.querySelectorAll('.sport-view')
+    ).filter(visible);
+
+    if (!region) return null;
+
+    if (
+      region.id === '.sport-navigation' &&
+      direction === 'down'
+    ) {
+      for (const view of views) {
+        const target = first(view, [
+          'button',
+          'input',
+          'select',
+          'a[href]'
+        ]);
+
+        if (target) return target;
+      }
+    }
+
+    if (
+      region.id === '.sport-view' &&
+      direction === 'up'
+    ) {
+      return first(nav, ['button']);
+    }
+
+    return null;
   }
 
   function move(direction) {
@@ -251,7 +381,7 @@
 
     const tag = current.tagName;
 
-    // Let text fields and dropdowns handle their own arrow keys.
+    // Keep native text and dropdown navigation.
     if (
       tag === 'INPUT' ||
       tag === 'TEXTAREA' ||
@@ -260,89 +390,69 @@
       return;
     }
 
-    const all = items(screen);
-
-    if (!all.length) return;
-
     const region = getRegion(current, screen);
 
-    // First search inside the current region.
+    // Search only inside the current region first.
     let candidates = region
-      ? all.filter(function (el) {
-          return region.contains(el);
-        })
-      : all;
+      ? items(region.element)
+      : items(screen);
 
-    let best = findCandidate(current, candidates, direction);
+    let target = findCandidate(
+      current,
+      candidates,
+      direction
+    );
 
-    // If there is no valid move in this region,
-    // allow movement to another visible region.
-    if (!best && region) {
-      candidates = all.filter(function (el) {
-        return !region.contains(el);
-      });
-
-      best = findCandidate(current, candidates, direction);
+    // Explicit transitions only.
+    if (!target && screen.id === 'freeIptvScreen') {
+      target = freeIptvTransition(
+        region,
+        direction,
+        screen
+      );
     }
 
-    if (!best) return;
-
-    best.focus();
-
-    try {
-      best.scrollIntoView({
-        behavior: 'auto',
-        block: 'nearest',
-        inline: 'nearest'
-      });
-    } catch (error) {
-      best.scrollIntoView(false);
-    }
-  }
-
-  function activate() {
-    const el = document.activeElement;
-
-    if (!visible(el)) {
-      focusFirst();
-      return;
+    if (!target) {
+      target = categoryTransition(
+        current,
+        region,
+        direction,
+        screen
+      );
     }
 
-    if (
-      el.tagName === 'INPUT' ||
-      el.tagName === 'TEXTAREA'
-    ) {
-      el.focus();
-      return;
+    if (!target && screen.id === 'sportsScreen') {
+      target = sportTransition(
+        region,
+        direction,
+        screen
+      );
     }
 
-    if (el.tagName === 'SELECT') {
-      el.focus();
-      el.click();
-      return;
-    }
+    // Never jump randomly to another section.
+    if (!target || !visible(target)) return;
 
-    if (typeof el.click === 'function') {
-      el.click();
-    }
+    target.focus();
+    scrollToElement(target);
   }
 
   function goBack() {
-      const categoryBackButtons = [
-    'liveCategoriesBack',
-    'movieCategoriesBack',
-    'seriesCategoriesBack'
-  ];
+    const categoryBackButtons = [
+      'liveCategoriesBack',
+      'movieCategoriesBack',
+      'seriesCategoriesBack'
+    ];
 
-  for (const id of categoryBackButtons) {
-    const button = document.getElementById(id);
+    for (const id of categoryBackButtons) {
+      const button = document.getElementById(id);
 
-    if (button && visible(button)) {
-      button.click();
-      scheduleFocus();
-      return true;
+      if (button && visible(button)) {
+        button.click();
+        scheduleFocus();
+        return true;
+      }
     }
-  }
+
     const details = document.getElementById('seriesDetails');
 
     if (details && visible(details)) {
@@ -371,29 +481,21 @@
   }
 
   document.addEventListener('keydown', function (e) {
-    const key = e.key;
-    const code = e.keyCode;
     const current = document.activeElement;
     const tag = current?.tagName;
+    const key = e.key;
+    const code = e.keyCode;
 
-    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+    // Back from an input closes its focus first.
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT'
+    ) {
       if (
         key === 'Escape' ||
         key === 'BrowserBack' ||
-        code === 4
-      ) {
-        current.blur();
-        e.preventDefault();
-      }
-
-      return;
-    }
-
-    // Native dropdown navigation must remain available.
-    if (tag === 'SELECT') {
-      if (
-        key === 'Escape' ||
-        key === 'BrowserBack' ||
+        key === 'GoBack' ||
         code === 4
       ) {
         current.blur();
@@ -410,36 +512,30 @@
       ArrowDown: 'down'
     };
 
-    const direction = directions[key];
+    const direction =
+      directions[key] ||
+      ({
+        21: 'left',
+        22: 'right',
+        19: 'up',
+        20: 'down'
+      })[code];
 
     if (direction) {
-  e.preventDefault();
-
-  const now = Date.now();
-
-  if (e.repeat && now - lastMoveAt < 140) {
-    return;
-  }
-
-  lastMoveAt = now;
-  move(direction);
-  return;
-}
-
-    if (
-      key === 'Enter' ||
-      key === 'NumpadEnter' ||
-      key === ' ' ||
-      key === 'Select' ||
-      key === 'DPAD_CENTER' ||
-      code === 23 ||
-      code === 66
-    ) {
       e.preventDefault();
-      activate();
+
+      const now = Date.now();
+
+      if (e.repeat && now - lastMoveAt < 140) {
+        return;
+      }
+
+      lastMoveAt = now;
+      move(direction);
       return;
     }
 
+    // OK is handled by app-phone.js.
     if (
       key === 'Escape' ||
       key === 'Backspace' ||
@@ -457,14 +553,14 @@
     const target = e.target;
 
     if (target && target.nodeType === 1) {
-      const el = target.closest(SELECTOR);
+      const control = target.closest(FOCUSABLE);
 
       if (
-        el &&
-        visible(el) &&
-        activeScreen()?.contains(el)
+        control &&
+        visible(control) &&
+        activeScreen()?.contains(control)
       ) {
-        el.focus();
+        control.focus();
       }
     }
 
