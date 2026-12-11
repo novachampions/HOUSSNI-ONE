@@ -387,7 +387,6 @@ select:focus,
   outline-offset: 5px !important;
   box-shadow: 0 0 0 8px rgba(237, 201, 157, .18),
               0 12px 32px rgba(0, 0, 0, .45) !important;
-  transform: scale(1.045);
   z-index: 5;
 }
 
