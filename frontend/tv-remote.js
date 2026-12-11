@@ -202,14 +202,6 @@ function move(direction) {
     }
   });
 
-  document.addEventListener('focusin', function (e) {
-    if (visible(e.target)) {
-      e.target.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest'
-      });
-    }
-  });
 
   document.addEventListener('click', function (e) {
     const el = e.target.closest(selector);
