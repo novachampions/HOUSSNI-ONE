@@ -1,7 +1,8 @@
+
 (function () {
   'use strict';
 
-  const selector = [
+  const SELECTOR = [
     'button:not([disabled])',
     'a[href]',
     'input:not([disabled])',
@@ -10,122 +11,237 @@
     '[tabindex]:not([tabindex="-1"])'
   ].join(',');
 
-  function visible(el) {
-    if (!el || !el.isConnected) return false;
-    const style = getComputedStyle(el);
-    return el.getClientRects().length > 0 &&
-      style.display !== 'none' &&
-      style.visibility !== 'hidden' &&
-      el.getAttribute('aria-hidden') !== 'true';
+  let focusTimer = null;
+
+  function activeScreen() {
+    return document.querySelector('.screen.active');
   }
 
-  function items() {
-    return [...document.querySelectorAll(selector)]
+  function visible(el) {
+    if (!el || !el.isConnected) return false;
+    if (el.disabled || el.hidden) return false;
+    if (el.getAttribute('aria-hidden') === 'true') return false;
+
+    const style = getComputedStyle(el);
+
+    return (
+      el.getClientRects().length > 0 &&
+      style.display !== 'none' &&
+      style.visibility !== 'hidden'
+    );
+  }
+
+  function getItems(root) {
+    if (!root) return [];
+
+    return [...root.querySelectorAll(SELECTOR)]
       .filter(visible);
   }
 
-  function activeScreen() {
-    return document.querySelector('.screen.active') ||
-      document.querySelector('main') ||
-      document.body;
+  function firstMatching(root, selectors) {
+    for (const selector of selectors) {
+      const found = root.querySelector(selector);
+      if (visible(found)) return found;
+    }
+    return null;
+  }
+
+  function preferredItem(screen) {
+    const id = screen.id;
+
+    const priorities = {
+      homeScreen: [
+        '.home-category-card',
+        '.home-intro-actions button'
+      ],
+
+      freeIptvScreen: [
+        '.iptv-nav-item',
+        '.free-iptv-channel',
+        '#freeIptvSearch',
+        '#freeIptvVideoContainer button'
+      ],
+
+      liveScreen: [
+        '#liveCategories button',
+        '#liveChannels button'
+      ],
+
+      filmsScreen: [
+        '#movieCategories button',
+        '#filmsList button',
+        '#filmsList a'
+      ],
+
+      seriesScreen: [
+        '#seriesDetails #backToSeries',
+        '#seriesList button',
+        '#seriesList a',
+        '#seriesEpisodes button'
+      ],
+
+      sportsScreen: [
+        '.sport-navigation button',
+        '.sport-view button',
+        '.sport-view input',
+        '.sport-view select'
+      ],
+
+      accountScreen: [
+        'button',
+        'input',
+        'a[href]'
+      ],
+
+      authScreen: [
+        'input',
+        'button'
+      ]
+    };
+
+    return firstMatching(
+      screen,
+      priorities[id] || [SELECTOR]
+    );
   }
 
   function focusFirst() {
     const screen = activeScreen();
-    const list = items().filter(el =>
-      screen.contains(el) ||
-      el.closest('.topbar,.bottom-nav')
-    );
+
+    if (screen) {
+      const target = preferredItem(screen);
+      const fallback = getItems(screen)[0];
+
+      if (target || fallback) {
+        (target || fallback).focus();
+        return;
+      }
+    }
+
+    const topbar = document.querySelector('.topbar');
+    const bottom = document.querySelector('.bottom-nav');
 
     const target =
-      list.find(el => el.closest('.topbar')) ||
-      list.find(el => el.closest('.bottom-nav')) ||
-      list[0];
+      getItems(topbar)[0] ||
+      getItems(bottom)[0];
 
     if (target) target.focus();
   }
 
+  function scheduleFocus() {
+    clearTimeout(focusTimer);
 
+    focusTimer = setTimeout(() => {
+      const screen = activeScreen();
+      const current = document.activeElement;
 
-function move(direction) {
-  const current = document.activeElement;
-
-  if (!current || current === document.body || !visible(current)) {
-    focusFirst();
-    return;
+      if (
+        !screen ||
+        !screen.contains(current) ||
+        !visible(current)
+      ) {
+        focusFirst();
+      }
+    }, 150);
   }
 
-  const screen = activeScreen();
+  function move(direction) {
+    const screen = activeScreen();
+    const current = document.activeElement;
 
-  const candidates = items().filter(el =>
-    el !== current &&
-    (
-      screen.contains(el) ||
-      el.closest('.topbar') ||
-      el.closest('.bottom-nav')
-    )
-  );
+    if (!screen) return;
 
-  const a = current.getBoundingClientRect();
-  const ax = a.left + a.width / 2;
-  const ay = a.top + a.height / 2;
-
-  let best = null;
-  let bestScore = Infinity;
-
-  for (const el of candidates) {
-    const b = el.getBoundingClientRect();
-    const bx = b.left + b.width / 2;
-    const by = b.top + b.height / 2;
-
-    const dx = bx - ax;
-    const dy = by - ay;
-
-    let primary;
-    let secondary;
-
-    if (direction === 'left') {
-      primary = -dx;
-      secondary = Math.abs(dy);
-    } else if (direction === 'right') {
-      primary = dx;
-      secondary = Math.abs(dy);
-    } else if (direction === 'up') {
-      primary = -dy;
-      secondary = Math.abs(dx);
-    } else {
-      primary = dy;
-      secondary = Math.abs(dx);
+    if (
+      !current ||
+      current === document.body ||
+      !screen.contains(current) ||
+      !visible(current)
+    ) {
+      focusFirst();
+      return;
     }
 
-    if (primary <= 3) continue;
+    if (
+      current.tagName === 'INPUT' ||
+      current.tagName === 'SELECT' ||
+      current.tagName === 'TEXTAREA'
+    ) {
+      return;
+    }
 
-    const ratio = secondary / primary;
+    const candidates = getItems(screen)
+      .filter(el => el !== current);
 
-    if (ratio > 1.5) continue;
+    const a = current.getBoundingClientRect();
+    const ax = a.left + a.width / 2;
+    const ay = a.top + a.height / 2;
 
-    const score = primary + secondary * 1.5;
+    let best = null;
+    let bestScore = Infinity;
 
-    if (score < bestScore) {
-      bestScore = score;
-      best = el;
+    for (const el of candidates) {
+      const b = el.getBoundingClientRect();
+
+      const bx = b.left + b.width / 2;
+      const by = b.top + b.height / 2;
+
+      const dx = bx - ax;
+      const dy = by - ay;
+
+      let primary;
+      let secondary;
+
+      if (direction === 'left') {
+        primary = -dx;
+        secondary = Math.abs(dy);
+      } else if (direction === 'right') {
+        primary = dx;
+        secondary = Math.abs(dy);
+      } else if (direction === 'up') {
+        primary = -dy;
+        secondary = Math.abs(dx);
+      } else {
+        primary = dy;
+        secondary = Math.abs(dx);
+      }
+
+      if (primary <= 2) continue;
+
+      const ratio = secondary / primary;
+
+      if (ratio > 2) continue;
+
+      const score = primary + secondary * 1.8;
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    }
+
+    if (best) {
+      best.focus();
+
+      best.scrollIntoView({
+        behavior: 'instant',
+        block: 'nearest',
+        inline: 'nearest'
+      });
     }
   }
-
-  if (best) {
-    best.focus();
-    best.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest'
-    });
-  }
-}
 
   function activate() {
     const el = document.activeElement;
-    if (!el || !visible(el)) return;
 
-    if (el.tagName === 'INPUT') {
+    if (!visible(el)) {
+      focusFirst();
+      return;
+    }
+
+    if (
+      el.tagName === 'INPUT' ||
+      el.tagName === 'TEXTAREA'
+    ) {
       el.focus();
       return;
     }
@@ -142,8 +258,12 @@ function move(direction) {
   function goBack() {
     const details = document.getElementById('seriesDetails');
 
-    if (details && getComputedStyle(details).display !== 'none') {
+    if (
+      details &&
+      getComputedStyle(details).display !== 'none'
+    ) {
       document.getElementById('backToSeries')?.click();
+      scheduleFocus();
       return true;
     }
 
@@ -151,6 +271,7 @@ function move(direction) {
 
     if (home && !home.classList.contains('active')) {
       document.getElementById('homeLink')?.click();
+      scheduleFocus();
       return true;
     }
 
@@ -159,10 +280,15 @@ function move(direction) {
 
   document.addEventListener('keydown', function (e) {
     const key = e.key;
+    const code = e.keyCode;
     const tag = document.activeElement?.tagName;
 
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
-      if (key === 'Escape' || key === 'BrowserBack') {
+      if (
+        key === 'Escape' ||
+        key === 'BrowserBack' ||
+        code === 4
+      ) {
         document.activeElement.blur();
         e.preventDefault();
       }
@@ -176,16 +302,22 @@ function move(direction) {
       ArrowDown: 'down'
     };
 
-    if (directions[key]) {
+    const direction = directions[key];
+
+    if (direction) {
       e.preventDefault();
-      move(directions[key]);
+      move(direction);
       return;
     }
 
     if (
       key === 'Enter' ||
       key === 'NumpadEnter' ||
-      key === ' '
+      key === ' ' ||
+      key === 'Select' ||
+      key === 'DPAD_CENTER' ||
+      code === 23 ||
+      code === 66
     ) {
       e.preventDefault();
       activate();
@@ -196,25 +328,52 @@ function move(direction) {
       key === 'Escape' ||
       key === 'Backspace' ||
       key === 'BrowserBack' ||
-      key === 'GoBack'
+      key === 'GoBack' ||
+      code === 4
     ) {
-      if (goBack()) e.preventDefault();
+      if (goBack()) {
+        e.preventDefault();
+      }
     }
-  });
-
+  }, true);
 
   document.addEventListener('click', function (e) {
-    const el = e.target.closest(selector);
-    if (el && visible(el)) el.focus();
+    const el = e.target.closest(SELECTOR);
+
+    if (
+      el &&
+      visible(el) &&
+      activeScreen()?.contains(el)
+    ) {
+      el.focus();
+    }
+
+    scheduleFocus();
   });
 
-  window.addEventListener('load', function () {
-    setTimeout(focusFirst, 1200);
-  });
+  const observer = new MutationObserver(() => {
+    const screen = activeScreen();
+    const current = document.activeElement;
 
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) {
-      setTimeout(focusFirst, 300);
+    if (
+      screen &&
+      (!screen.contains(current) || !visible(current))
+    ) {
+      scheduleFocus();
     }
   });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+
+  window.addEventListener('load', scheduleFocus);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) scheduleFocus();
+  });
+
+  scheduleFocus();
 })();
+        
