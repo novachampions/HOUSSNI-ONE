@@ -1071,10 +1071,6 @@ a:focus,
   border-color: var(--tv-gold-light) !important;
 }
 
-button:focus-visible,
-.nav-item:focus-visible {
-  transform: scale(1.035);
-}
 
 /* RESPONSIVE TV SIZES */
 
