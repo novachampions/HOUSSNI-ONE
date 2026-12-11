@@ -1208,3 +1208,9 @@ button:focus-visible,
   line-height: 16px !important;
   white-space: nowrap !important;
 }
+
+/* KEEP ADMIN NAV HIDDEN UNLESS AUTHORIZED */
+#adminNav[style*="display:none"] {
+  display: none !important;
+}
+
