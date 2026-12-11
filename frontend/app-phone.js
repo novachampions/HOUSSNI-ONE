@@ -833,7 +833,7 @@ await video.play();
       }
     });
   });
-
+  content.dataset.loaded = 'true';
   } catch (error) {
     console.error('FREE IPTV:', error);
     content.innerHTML =
