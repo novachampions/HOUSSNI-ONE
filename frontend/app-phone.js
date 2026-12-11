@@ -451,6 +451,7 @@ async function playOnVLC(streamId, extension, contentType, button) {
 async function loadFreeIptv() {
   const content = document.getElementById('freeIptvContent');
   if (!content) return;
+    if (content.dataset.loaded === 'true') return;
 
   content.innerHTML = '<p>Chargement des chaînes gratuites...</p>';
 
