@@ -1209,8 +1209,7 @@ button:focus-visible,
   white-space: nowrap !important;
 }
 
-/* KEEP ADMIN NAV HIDDEN UNLESS AUTHORIZED */
-#adminNav[style*="display:none"] {
+/* HIDE ADMIN BUTTON FROM BOTTOM NAV */
+#adminNav {
   display: none !important;
 }
-
