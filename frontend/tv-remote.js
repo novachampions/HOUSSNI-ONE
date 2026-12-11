@@ -29,6 +29,7 @@
   ];
 
   let focusTimer = null;
+  let lastMoveAt = 0;
 
   function activeScreen() {
     return document.querySelector('.screen.active');
