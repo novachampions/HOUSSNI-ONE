@@ -1434,7 +1434,8 @@ if (section === 'freeIptvScreen') {
 });
 
 
-document.getElementById('adminNav').onclick = async () => {
+const adminNavButton = document.getElementById('adminNav');
+if (adminNavButton) adminNavButton.onclick = async () => {
   await refreshSession();
 
   if (!currentUser) {
