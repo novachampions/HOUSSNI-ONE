@@ -7,9 +7,26 @@
     'a[href]',
     'input:not([disabled])',
     'select:not([disabled])',
+    'textarea:not([disabled])',
     '[role="button"]',
     '[tabindex]:not([tabindex="-1"])'
   ].join(',');
+
+  const REGION_SELECTORS = [
+    '#freeIptvNav',
+    '#freeIptvGrid',
+    '#freeIptvPlayer',
+    '#liveCategories',
+    '#liveChannels',
+    '#movieCategories',
+    '#filmsList',
+    '#seriesHome',
+    '#seriesDetails',
+    '#seriesList',
+    '#seriesEpisodes',
+    '.sport-navigation',
+    '.sport-view'
+  ];
 
   let focusTimer = null;
 
@@ -31,24 +48,26 @@
     );
   }
 
-  function getItems(root) {
+  function items(root) {
     if (!root) return [];
 
-    return [...root.querySelectorAll(SELECTOR)]
+    return Array.from(root.querySelectorAll(SELECTOR))
       .filter(visible);
   }
 
-  function firstMatching(root, selectors) {
+  function firstVisible(root, selectors) {
+    if (!root) return null;
+
     for (const selector of selectors) {
       const found = root.querySelector(selector);
+
       if (visible(found)) return found;
     }
+
     return null;
   }
 
   function preferredItem(screen) {
-    const id = screen.id;
-
     const priorities = {
       homeScreen: [
         '.home-category-card',
@@ -74,7 +93,7 @@
       ],
 
       seriesScreen: [
-        '#seriesDetails #backToSeries',
+        '#backToSeries',
         '#seriesList button',
         '#seriesList a',
         '#seriesEpisodes button'
@@ -99,9 +118,9 @@
       ]
     };
 
-    return firstMatching(
+    return firstVisible(
       screen,
-      priorities[id] || [SELECTOR]
+      priorities[screen.id] || [SELECTOR]
     );
   }
 
@@ -109,11 +128,12 @@
     const screen = activeScreen();
 
     if (screen) {
-      const target = preferredItem(screen);
-      const fallback = getItems(screen)[0];
+      const target =
+        preferredItem(screen) ||
+        items(screen)[0];
 
-      if (target || fallback) {
-        (target || fallback).focus();
+      if (target) {
+        target.focus();
         return;
       }
     }
@@ -122,8 +142,8 @@
     const bottom = document.querySelector('.bottom-nav');
 
     const target =
-      getItems(topbar)[0] ||
-      getItems(bottom)[0];
+      items(topbar)[0] ||
+      items(bottom)[0];
 
     if (target) target.focus();
   }
@@ -131,62 +151,56 @@
   function scheduleFocus() {
     clearTimeout(focusTimer);
 
-    focusTimer = setTimeout(() => {
-      const screen = activeScreen();
-      const current = document.activeElement;
+    focusTimer = setTimeout(function () {
+      requestAnimationFrame(function () {
+        const screen = activeScreen();
+        const current = document.activeElement;
 
-      if (
-        !screen ||
-        !screen.contains(current) ||
-        !visible(current)
-      ) {
-        focusFirst();
-      }
-    }, 150);
+        if (
+          !screen ||
+          !screen.contains(current) ||
+          !visible(current)
+        ) {
+          focusFirst();
+        }
+      });
+    }, 180);
   }
 
-  function move(direction) {
-    const screen = activeScreen();
-    const current = document.activeElement;
+  function getRegion(el, screen) {
+    if (!el || !screen) return null;
 
-    if (!screen) return;
+    for (const selector of REGION_SELECTORS) {
+      const region = el.closest(selector);
 
-    if (
-      !current ||
-      current === document.body ||
-      !screen.contains(current) ||
-      !visible(current)
-    ) {
-      focusFirst();
-      return;
+      if (region && screen.contains(region) && visible(region)) {
+        return region;
+      }
     }
 
-    if (
-      current.tagName === 'INPUT' ||
-      current.tagName === 'SELECT' ||
-      current.tagName === 'TEXTAREA'
-    ) {
-      return;
-    }
+    return null;
+  }
 
-    const candidates = getItems(screen)
-      .filter(el => el !== current);
+  function center(el) {
+    const rect = el.getBoundingClientRect();
 
-    const a = current.getBoundingClientRect();
-    const ax = a.left + a.width / 2;
-    const ay = a.top + a.height / 2;
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2
+    };
+  }
 
+  function findCandidate(current, candidates, direction) {
+    const a = center(current);
     let best = null;
     let bestScore = Infinity;
 
     for (const el of candidates) {
-      const b = el.getBoundingClientRect();
+      if (el === current) continue;
 
-      const bx = b.left + b.width / 2;
-      const by = b.top + b.height / 2;
-
-      const dx = bx - ax;
-      const dy = by - ay;
+      const b = center(el);
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
 
       let primary;
       let secondary;
@@ -205,13 +219,9 @@
         secondary = Math.abs(dx);
       }
 
-      if (primary <= 2) continue;
+      if (primary <= 3) continue;
 
-      const ratio = secondary / primary;
-
-      if (ratio > 2) continue;
-
-      const score = primary + secondary * 1.8;
+      const score = primary + secondary * 1.65;
 
       if (score < bestScore) {
         bestScore = score;
@@ -219,14 +229,73 @@
       }
     }
 
-    if (best) {
-      best.focus();
+    return best;
+  }
 
+  function move(direction) {
+    const screen = activeScreen();
+    const current = document.activeElement;
+
+    if (!screen) return;
+
+    if (
+      !current ||
+      current === document.body ||
+      !screen.contains(current) ||
+      !visible(current)
+    ) {
+      focusFirst();
+      return;
+    }
+
+    const tag = current.tagName;
+
+    // Let text fields and dropdowns handle their own arrow keys.
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT'
+    ) {
+      return;
+    }
+
+    const all = items(screen);
+
+    if (!all.length) return;
+
+    const region = getRegion(current, screen);
+
+    // First search inside the current region.
+    let candidates = region
+      ? all.filter(function (el) {
+          return region.contains(el);
+        })
+      : all;
+
+    let best = findCandidate(current, candidates, direction);
+
+    // If there is no valid move in this region,
+    // allow movement to another visible region.
+    if (!best && region) {
+      candidates = all.filter(function (el) {
+        return !region.contains(el);
+      });
+
+      best = findCandidate(current, candidates, direction);
+    }
+
+    if (!best) return;
+
+    best.focus();
+
+    try {
       best.scrollIntoView({
-        behavior: 'instant',
+        behavior: 'auto',
         block: 'nearest',
         inline: 'nearest'
       });
+    } catch (error) {
+      best.scrollIntoView(false);
     }
   }
 
@@ -252,27 +321,34 @@
       return;
     }
 
-    el.click();
+    if (typeof el.click === 'function') {
+      el.click();
+    }
   }
 
   function goBack() {
     const details = document.getElementById('seriesDetails');
 
-    if (
-      details &&
-      getComputedStyle(details).display !== 'none'
-    ) {
-      document.getElementById('backToSeries')?.click();
-      scheduleFocus();
-      return true;
+    if (details && visible(details)) {
+      const back = document.getElementById('backToSeries');
+
+      if (back && visible(back)) {
+        back.click();
+        scheduleFocus();
+        return true;
+      }
     }
 
     const home = document.getElementById('homeScreen');
 
     if (home && !home.classList.contains('active')) {
-      document.getElementById('homeLink')?.click();
-      scheduleFocus();
-      return true;
+      const link = document.getElementById('homeLink');
+
+      if (link) {
+        link.click();
+        scheduleFocus();
+        return true;
+      }
     }
 
     return false;
@@ -281,7 +357,8 @@
   document.addEventListener('keydown', function (e) {
     const key = e.key;
     const code = e.keyCode;
-    const tag = document.activeElement?.tagName;
+    const current = document.activeElement;
+    const tag = current?.tagName;
 
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
       if (
@@ -289,9 +366,24 @@
         key === 'BrowserBack' ||
         code === 4
       ) {
-        document.activeElement.blur();
+        current.blur();
         e.preventDefault();
       }
+
+      return;
+    }
+
+    // Native dropdown navigation must remain available.
+    if (tag === 'SELECT') {
+      if (
+        key === 'Escape' ||
+        key === 'BrowserBack' ||
+        code === 4
+      ) {
+        current.blur();
+        e.preventDefault();
+      }
+
       return;
     }
 
@@ -338,26 +430,33 @@
   }, true);
 
   document.addEventListener('click', function (e) {
-    const el = e.target.closest(SELECTOR);
+    const target = e.target;
 
-    if (
-      el &&
-      visible(el) &&
-      activeScreen()?.contains(el)
-    ) {
-      el.focus();
+    if (target && target.nodeType === 1) {
+      const el = target.closest(SELECTOR);
+
+      if (
+        el &&
+        visible(el) &&
+        activeScreen()?.contains(el)
+      ) {
+        el.focus();
+      }
     }
 
     scheduleFocus();
   });
 
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver(function () {
     const screen = activeScreen();
     const current = document.activeElement;
 
     if (
       screen &&
-      (!screen.contains(current) || !visible(current))
+      (
+        !screen.contains(current) ||
+        !visible(current)
+      )
     ) {
       scheduleFocus();
     }
@@ -365,15 +464,22 @@
 
   observer.observe(document.body, {
     childList: true,
-    subtree: true
+    subtree: true,
+    attributes: true,
+    attributeFilter: [
+      'class',
+      'style',
+      'hidden',
+      'disabled',
+      'aria-hidden'
+    ]
   });
 
   window.addEventListener('load', scheduleFocus);
 
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', function () {
     if (!document.hidden) scheduleFocus();
   });
 
   scheduleFocus();
 })();
-        
