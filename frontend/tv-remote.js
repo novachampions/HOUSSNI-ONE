@@ -279,7 +279,7 @@
       }
 
       if (direction === 'right') {
-        return first(player, ['button', 'video']);
+        return first(player, ['button']);
       }
     }
 
