@@ -46,6 +46,7 @@
   }
 
 
+
 function move(direction) {
   const current = document.activeElement;
 
@@ -72,30 +73,44 @@ function move(direction) {
   let best = null;
   let bestScore = Infinity;
 
-  candidates.forEach(el => {
+  for (const el of candidates) {
     const b = el.getBoundingClientRect();
-    const dx = b.left + b.width / 2 - ax;
-    const dy = b.top + b.height / 2 - ay;
+    const bx = b.left + b.width / 2;
+    const by = b.top + b.height / 2;
 
-    const primary =
-      direction === 'left' ? -dx :
-      direction === 'right' ? dx :
-      direction === 'up' ? -dy : dy;
+    const dx = bx - ax;
+    const dy = by - ay;
 
-    if (primary <= 3) return;
+    let primary;
+    let secondary;
 
-    const secondary =
-      direction === 'left' || direction === 'right'
-        ? Math.abs(dy)
-        : Math.abs(dx);
+    if (direction === 'left') {
+      primary = -dx;
+      secondary = Math.abs(dy);
+    } else if (direction === 'right') {
+      primary = dx;
+      secondary = Math.abs(dy);
+    } else if (direction === 'up') {
+      primary = -dy;
+      secondary = Math.abs(dx);
+    } else {
+      primary = dy;
+      secondary = Math.abs(dx);
+    }
 
-    const score = primary + secondary * 2;
+    if (primary <= 3) continue;
+
+    const ratio = secondary / primary;
+
+    if (ratio > 1.5) continue;
+
+    const score = primary + secondary * 1.5;
 
     if (score < bestScore) {
       bestScore = score;
       best = el;
     }
-  });
+  }
 
   if (best) {
     best.focus();
