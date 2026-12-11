@@ -1165,6 +1165,7 @@ button:focus-visible,
   right: 0 !important;
   bottom: 0 !important;
   width: 100% !important;
+   transform: none !important;
   height: 76px !important;
   min-height: 76px !important;
   padding: 8px 16px !important;
