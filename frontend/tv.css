@@ -10,7 +10,7 @@
 
 html, body {
   min-height: 100%;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -523,7 +523,7 @@ main {
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background: var(--tv-bg);
 }
 
