@@ -45,7 +45,8 @@
     if (target) target.focus();
   }
 
-  function move(direction) {
+
+function move(direction) {
   const current = document.activeElement;
 
   if (!current || current === document.body || !visible(current)) {
@@ -53,18 +54,15 @@
     return;
   }
 
-  let group;
-
-  if (current.closest('.bottom-nav')) {
-    group = current.closest('.bottom-nav');
-  } else if (current.closest('.topbar')) {
-    group = current.closest('.topbar');
-  } else {
-    group = activeScreen();
-  }
+  const screen = activeScreen();
 
   const candidates = items().filter(el =>
-    el !== current && group.contains(el)
+    el !== current &&
+    (
+      screen.contains(el) ||
+      el.closest('.topbar') ||
+      el.closest('.bottom-nav')
+    )
   );
 
   const a = current.getBoundingClientRect();
