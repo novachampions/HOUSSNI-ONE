@@ -46,55 +46,67 @@
   }
 
   function move(direction) {
-    const current = document.activeElement;
+  const current = document.activeElement;
 
-    if (!current || current === document.body ||
-        !visible(current)) {
-      focusFirst();
-      return;
-    }
-
-    const candidates = items().filter(el => el !== current);
-    const a = current.getBoundingClientRect();
-    const ax = a.left + a.width / 2;
-    const ay = a.top + a.height / 2;
-
-    let best = null;
-    let bestScore = Infinity;
-
-    candidates.forEach(el => {
-      const b = el.getBoundingClientRect();
-      const dx = b.left + b.width / 2 - ax;
-      const dy = b.top + b.height / 2 - ay;
-
-      const primary =
-        direction === 'left' ? -dx :
-        direction === 'right' ? dx :
-        direction === 'up' ? -dy : dy;
-
-      if (primary <= 3) return;
-
-      const secondary =
-        direction === 'left' || direction === 'right'
-          ? Math.abs(dy)
-          : Math.abs(dx);
-
-      const score = primary + secondary * 2;
-
-      if (score < bestScore) {
-        bestScore = score;
-        best = el;
-      }
-    });
-
-    if (best) {
-      best.focus();
-      best.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest'
-      });
-    }
+  if (!current || current === document.body || !visible(current)) {
+    focusFirst();
+    return;
   }
+
+  let group;
+
+  if (current.closest('.bottom-nav')) {
+    group = current.closest('.bottom-nav');
+  } else if (current.closest('.topbar')) {
+    group = current.closest('.topbar');
+  } else {
+    group = activeScreen();
+  }
+
+  const candidates = items().filter(el =>
+    el !== current && group.contains(el)
+  );
+
+  const a = current.getBoundingClientRect();
+  const ax = a.left + a.width / 2;
+  const ay = a.top + a.height / 2;
+
+  let best = null;
+  let bestScore = Infinity;
+
+  candidates.forEach(el => {
+    const b = el.getBoundingClientRect();
+    const dx = b.left + b.width / 2 - ax;
+    const dy = b.top + b.height / 2 - ay;
+
+    const primary =
+      direction === 'left' ? -dx :
+      direction === 'right' ? dx :
+      direction === 'up' ? -dy : dy;
+
+    if (primary <= 3) return;
+
+    const secondary =
+      direction === 'left' || direction === 'right'
+        ? Math.abs(dy)
+        : Math.abs(dx);
+
+    const score = primary + secondary * 2;
+
+    if (score < bestScore) {
+      bestScore = score;
+      best = el;
+    }
+  });
+
+  if (best) {
+    best.focus();
+    best.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest'
+    });
+  }
+}
 
   function activate() {
     const el = document.activeElement;
