@@ -63,6 +63,10 @@ pointer-events:none;
   <option value="fr">Français</option>
   <option value="en">English</option>
   </select>
+  <button id="installAppBtn" type="button" hidden
+    style="background:#d8b45b;color:#17140d;border:0;border-radius:6px;padding:8px 10px;font-weight:800;font-size:11px;">
+    Ajouter à l’écran d’accueil
+  </button>
   <button class="icon-btn" id="openLogin">♙</button>
 </div></header>
 
@@ -111,15 +115,16 @@ pointer-events:none;
 <div class="home-category-grid">
 
   <button class="home-category-card home-live cat" data-section="liveScreen">
-    <button class="home-category-card home-free-iptv cat" data-section="freeIptvScreen">
-  <span class="home-category-icon">📡</span>
-  <span class="home-category-title">FREE IPTV</span>
-  <small>قنوات مجانية مستقلة</small>
-  <b>←</b>
-    </button>
     <span class="home-category-icon">◉</span>
     <span class="home-category-title">البث المباشر</span>
     <small>قنواتك المفضلة</small>
+    <b>←</b>
+  </button>
+
+  <button class="home-category-card home-free-iptv cat" data-section="freeIptvScreen">
+    <span class="home-category-icon">📡</span>
+    <span class="home-category-title">FREE IPTV</span>
+    <small>قنوات مجانية مستقلة</small>
     <b>←</b>
   </button>
 
@@ -443,4 +448,55 @@ window.addEventListener('error', function(e) {
   setTimeout(hideSplash, 6500);
 })();
   </script>
+
+<script>
+/* HOUSSNI ONE - PWA install */
+(function () {
+  let installPrompt = null;
+  const installButton = document.getElementById('installAppBtn');
+  if (!installButton) return;
+
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener('click', async function () {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+      return;
+    }
+
+    if (isIOS()) {
+      alert('Pour installer HOUSSNI ONE : appuyez sur Partager, puis « Sur l’écran d’accueil ».');
+      return;
+    }
+
+    alert('Si l’installation n’apparaît pas, ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');
+  });
+
+  window.addEventListener('appinstalled', function () {
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (error) {
+        console.warn('HOUSSNI ONE service worker:', error);
+      });
+    });
+  }
+})();
+</script>
+
 </body></html>
