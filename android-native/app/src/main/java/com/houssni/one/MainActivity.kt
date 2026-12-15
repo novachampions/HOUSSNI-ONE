@@ -787,7 +787,7 @@ fun LiveTvScreen(
                     mutableStateOf(false)
                 }
 
-               RemoteFocusButton(
+                  RemoteFocusButton(
     onClick = { onChannel(item) },
     modifier = Modifier.fillMaxWidth()
 ) {
@@ -827,8 +827,9 @@ fun LiveTvScreen(
         )
     }
 }
-        }
+                }
     }
+}
 }
 
 @Composable
