@@ -291,13 +291,9 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
 
     val focusRequester = remember { FocusRequester() }
 
-    val player = remember {
-        ExoPlayer.Builder(context).build().apply {
-            setSeekBackIncrementMs(10000)
-            setSeekForwardIncrementMs(10000)
-        }
-    }
-
+   val player = remember {
+    ExoPlayer.Builder(context).build()
+}
     BackHandler(enabled = fullScreen) {
         fullScreen = false
     }
