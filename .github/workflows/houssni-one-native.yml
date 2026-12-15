@@ -1,0 +1,40 @@
+
+name: HOUSSNI ONE Native APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-native/**'
+      - '.github/workflows/houssni-one-native.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Native APK
+        run: gradle --no-daemon -p android-native :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOUSSNI-ONE-NATIVE-APK
+          path: android-native/app/build/outputs/apk/debug/app-debug.apk
