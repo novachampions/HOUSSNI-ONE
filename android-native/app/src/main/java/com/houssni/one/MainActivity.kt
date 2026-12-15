@@ -500,6 +500,7 @@ fun CategoryFilterChip(
                 shape = RoundedCornerShape(20.dp)
             )
             .clickable { onClick() }
+            .focusable()
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
