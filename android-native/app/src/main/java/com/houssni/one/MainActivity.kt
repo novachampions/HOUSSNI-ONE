@@ -482,6 +482,7 @@ fun CategoryFilterChip(
         )
     }
 }
+
 @Composable
 fun LiveTvScreen(
     onChannel: (TvChannel) -> Unit
@@ -600,123 +601,125 @@ fun LiveTvScreen(
         matchesCategory && matchesSearch
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(Black)
-            .padding(18.dp)
+            .background(Black),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "LIVE TV",
-                    color = Gold,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    "${channels.size} channels loaded",
-                    color = Muted,
-                    fontSize = 12.sp
-                )
-            }
-
-            Text(
-                "↻",
-                color = Gold,
-                fontSize = 28.sp,
-                modifier = Modifier.clickable {
-                    reload++
-                }
-            )
-        }
-
-        Spacer(Modifier.height(15.dp))
-
-        BasicTextField(
-            value = search,
-            onValueChange = { search = it },
-            singleLine = true,
-            textStyle = TextStyle(
-                color = White,
-                fontSize = 15.sp
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CardColor, RoundedCornerShape(12.dp))
-                .padding(15.dp),
-            decorationBox = { inner ->
-                if (search.isEmpty()) {
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        "Search channels...",
-                        color = Muted
+                        "LIVE TV",
+                        color = Gold,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        "${channels.size} channels loaded",
+                        color = Muted,
+                        fontSize = 12.sp
                     )
                 }
-                inner()
+
+                Text(
+                    "↻",
+                    color = Gold,
+                    fontSize = 28.sp,
+                    modifier = Modifier.clickable {
+                        reload++
+                    }
+                )
             }
-        )
+        }
 
-        Spacer(Modifier.height(12.dp))
-
-        if (!loading && error.isEmpty()) {
-            Row(
+        item {
+            BasicTextField(
+                value = search,
+                onValueChange = { search = it },
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = White,
+                    fontSize = 15.sp
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TV_CATEGORIES.forEach { category ->
-                    CategoryFilterChip(
-                        title = category,
-                        count = categoryCounts[category] ?: 0,
-                        selected = selectedCategory == category,
-                        onClick = {
-                            selectedCategory = category
-                        }
-                    )
+                    .background(CardColor, RoundedCornerShape(12.dp))
+                    .padding(15.dp),
+                decorationBox = { inner ->
+                    if (search.isEmpty()) {
+                        Text("Search channels...", color = Muted)
+                    }
+                    inner()
                 }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                "${filtered.size} channels found",
-                color = Muted,
-                fontSize = 11.sp
             )
-
-            Spacer(Modifier.height(8.dp))
         }
 
-        when {
-            loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+        if (!loading && error.isEmpty()) {
+            item {
+                Column {
+                    Text(
+                        "CATEGORIES",
+                        color = Gold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(Modifier.height(9.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        CircularProgressIndicator(color = Gold)
-
-                        Spacer(Modifier.height(12.dp))
-
-                        Text(
-                            "Loading channels...",
-                            color = White
-                        )
+                        TV_CATEGORIES.forEach { category ->
+                            CategoryFilterChip(
+                                title = category,
+                                count = categoryCounts[category] ?: 0,
+                                selected = selectedCategory == category,
+                                onClick = {
+                                    selectedCategory = category
+                                }
+                            )
+                        }
                     }
                 }
             }
 
-            error.isNotEmpty() -> {
-                Column {
-                    Text(error, color = Color.Red)
+            item {
+                Text(
+                    "${filtered.size} channels found",
+                    color = Muted,
+                    fontSize = 11.sp
+                )
+            }
+        }
+
+        if (loading) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(35.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator(color = Gold)
 
                     Spacer(Modifier.height(12.dp))
+
+                    Text("Loading channels...", color = White)
+                }
+            }
+        } else if (error.isNotEmpty()) {
+            item {
+                Column {
+                    Text(error, color = Color.Red)
 
                     Button(
                         onClick = { reload++ },
@@ -728,76 +731,72 @@ fun LiveTvScreen(
                     }
                 }
             }
+        } else if (filtered.isEmpty()) {
+            item {
+                Text(
+                    "No channels in this category.",
+                    color = Muted
+                )
+            }
+        } else {
+            items(
+                items = filtered,
+                key = { it.url }
+            ) { item ->
 
-            else -> {
-                if (filtered.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
+                var focused by remember(item.url) {
+                    mutableStateOf(false)
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged {
+                            focused = it.isFocused
+                        }
+                        .background(
+                            if (focused) Color(0xFF292A35) else CardColor,
+                            RoundedCornerShape(12.dp)
+                        )
+                        .border(
+                            width = if (focused) 3.dp else 1.dp,
+                            color = if (focused) Gold else
+                                Color(0xFF292A35),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .clickable {
+                            onChannel(item)
+                        }
+                        .padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("▶", color = Gold, fontSize = 20.sp)
+
+                    Spacer(Modifier.width(12.dp))
+
+                    Column(
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            "No channels in this category.",
-                            color = Muted
+                            item.name,
+                            color = White,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            item.group.ifBlank {
+                                getChannelCategory(item)
+                            },
+                            color = Muted,
+                            fontSize = 11.sp
                         )
                     }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(
-                            items = filtered,
-                            key = { it.url }
-                        ) { item ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        CardColor,
-                                        RoundedCornerShape(12.dp)
-                                    )
-                                    .clickable {
-                                        onChannel(item)
-                                    }
-                                    .padding(15.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "▶",
-                                    color = Gold,
-                                    fontSize = 20.sp
-                                )
 
-                                Spacer(Modifier.width(12.dp))
-
-                                Column(
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(
-                                        item.name,
-                                        color = White,
-                                        fontWeight = FontWeight.Bold
-                                    )
-
-                                    Text(
-                                        item.group.ifBlank {
-                                            getChannelCategory(item)
-                                        },
-                                        color = Muted,
-                                        fontSize = 11.sp
-                                    )
-                                }
-
-                                Text(
-                                    "WATCH",
-                                    color = Gold,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        "WATCH",
+                        color = Gold,
+                        fontSize = 11.sp
+                    )
                 }
             }
         }
