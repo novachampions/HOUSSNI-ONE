@@ -439,17 +439,27 @@ fun BottomNavigationBar(
 }
 
 @Composable
+@Composable
 fun CategoryFilterChip(
     title: String,
     count: Int,
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    var focused by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
             .background(
-                if (selected) Gold else CardColor,
+                if (selected || focused) Gold else CardColor,
                 RoundedCornerShape(20.dp)
+            )
+            .border(
+                width = if (focused) 3.dp else 1.dp,
+                color = if (focused) White else
+                    if (selected) Gold else Color(0xFF353846),
+                shape = RoundedCornerShape(20.dp)
             )
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -457,7 +467,7 @@ fun CategoryFilterChip(
     ) {
         Text(
             title,
-            color = if (selected) Black else White,
+            color = if (selected || focused) Black else White,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold
         )
@@ -466,13 +476,12 @@ fun CategoryFilterChip(
 
         Text(
             count.toString(),
-            color = if (selected) Black else Gold,
+            color = if (selected || focused) Black else Gold,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )
     }
 }
-
 @Composable
 fun LiveTvScreen(
     onChannel: (TvChannel) -> Unit
