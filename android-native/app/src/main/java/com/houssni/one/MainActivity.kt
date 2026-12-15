@@ -909,15 +909,7 @@ fun PlayerScreen(
         .weight(1f)
 )
 
-        Spacer(Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-              }
-}
+            }
 }
 
 @Composable
