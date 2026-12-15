@@ -439,7 +439,6 @@ fun BottomNavigationBar(
 }
 
 @Composable
-@Composable
 fun CategoryFilterChip(
     title: String,
     count: Int,
