@@ -189,9 +189,9 @@ fun HoussniOneApp() {
 
         if (page != "Player") {
             BottomNavigationBar(
-                current = page,
-                onSelect = { page = it }
-            )
+    currentPage = page,
+    onNavigate = { page = it }
+)
         }
     }
 }
