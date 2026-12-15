@@ -18,9 +18,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import androidx.compose.ui.text.style.TextAlign
 
 private val Black = Color(0xFF08090E)
 private val Gold = Color(0xFFFFC857)
@@ -31,7 +37,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            HoussniOneApp()
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    background = Black,
+                    surface = DarkCard,
+                    primary = Gold,
+                    onPrimary = Black
+                )
+            ) {
+                HoussniOneApp()
+            }
         }
     }
 }
@@ -40,22 +55,15 @@ class MainActivity : ComponentActivity() {
 fun HoussniOneApp() {
     var selected by remember { mutableStateOf("Home") }
 
-    val categories = listOf(
-        "Live TV", "Movies", "Series", "Sports"
-    )
-
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            background = Black,
-            surface = DarkCard,
-            primary = Gold,
-            onPrimary = Black
-        )
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Black
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Black
-        ) {
+        if (selected == "Player") {
+            MediaPlayerScreen(
+                onBack = { selected = "Home" }
+            )
+        } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -69,8 +77,8 @@ fun HoussniOneApp() {
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
                             Text(
@@ -86,30 +94,21 @@ fun HoussniOneApp() {
                                 letterSpacing = 2.sp
                             )
                         }
-
                         Text(
                             "PREMIUM",
                             color = Gold,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
                             modifier = Modifier
-                                .background(
-                                    DarkCard,
-                                    RoundedCornerShape(20.dp)
-                                )
-                                .padding(
-                                    horizontal = 13.dp,
-                                    vertical = 8.dp
-                                )
+                                .background(DarkCard, RoundedCornerShape(20.dp))
+                                .padding(13.dp),
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
 
                 item {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(205.dp)
                             .background(
                                 Brush.linearGradient(
                                     listOf(
@@ -122,133 +121,94 @@ fun HoussniOneApp() {
                             )
                             .padding(22.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.align(Alignment.CenterStart)
+                        Text("WELCOME TO", color = Gold, fontSize = 12.sp)
+                        Text(
+                            "YOUR CINEMA",
+                            color = Color.White,
+                            fontSize = 27.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "Movies • Series • Live Sports",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        Button(
+                            onClick = { selected = "Player" },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Gold,
+                                contentColor = Black
+                            )
                         ) {
-                            Text(
-                                "WELCOME TO",
-                                color = Gold,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                "YOUR CINEMA",
-                                color = Color.White,
-                                fontSize = 27.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                "Movies • Series • Live Sports",
-                                color = Muted,
-                                fontSize = 12.sp
-                            )
-                            Spacer(Modifier.height(17.dp))
-                            Text(
-                                "EXPLORE NOW  →",
-                                color = Black,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                modifier = Modifier
-                                    .background(
-                                        Gold,
-                                        RoundedCornerShape(30.dp)
-                                    )
-                                    .clickable { selected = "Movies" }
-                                    .padding(
-                                        horizontal = 17.dp,
-                                        vertical = 10.dp
-                                    )
-                                    .focusable()
-                            )
+                            Text("OPEN MEDIA PLAYER")
                         }
                     }
                 }
 
                 item {
-                    Column {
-                        Text(
-                            "EXPLORE",
-                            color = Gold,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp
-                        )
-                        Spacer(Modifier.height(12.dp))
-
-                        categories.chunked(2).forEach { rowItems ->
+                    Text(
+                        "EXPLORE",
+                        color = Gold,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    listOf("Live TV", "Movies", "Series", "Sports")
+                        .chunked(2).forEach { group ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                rowItems.forEach { category ->
+                                group.forEach { category ->
                                     CategoryCard(
                                         title = category,
-                                        selected = selected == category,
+                                        selected = false,
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        selected = category
+                                        selected = "Player"
                                     }
-                                }
-                                if (rowItems.size == 1) {
-                                    Spacer(Modifier.weight(1f))
                                 }
                             }
                             Spacer(Modifier.height(12.dp))
                         }
-                    }
                 }
 
                 item {
-                    Column {
-                        Text(
-                            if (selected == "Home") "CONTINUE WATCHING"
-                            else selected.uppercase(),
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.height(12.dp))
-
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(
-                                if (selected == "Home") {
-                                    listOf("Featured", "Popular", "Discover")
-                                } else {
-                                    listOf(
-                                        "$selected Collection",
-                                        "Popular $selected",
-                                        "Discover More"
+                    Text(
+                        "CONTINUE WATCHING",
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(listOf("Featured", "Popular", "Discover")) { title ->
+                            Box(
+                                modifier = Modifier
+                                    .width(155.dp)
+                                    .height(105.dp)
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(
+                                                Color(0xFF252D40),
+                                                Color(0xFF3A2C19)
+                                            )
+                                        ),
+                                        RoundedCornerShape(16.dp)
                                     )
-                                }
-                            ) { title ->
-                                Box(
-                                    modifier = Modifier
-                                        .width(155.dp)
-                                        .height(105.dp)
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    Color(0xFF252D40),
-                                                    Color(0xFF3A2C19)
-                                                )
-                                            ),
-                                            RoundedCornerShape(16.dp)
-                                        )
-                                        .clickable { }
-                                        .focusable()
-                                        .padding(13.dp),
-                                    contentAlignment = Alignment.BottomStart
-                                ) {
-                                    Text(
-                                        title,
-                                        color = Gold,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
-                                    )
-                                }
+                                    .clickable { selected = "Player" }
+                                    .focusable()
+                                    .padding(13.dp),
+                                contentAlignment = Alignment.BottomStart
+                            ) {
+                                Text(
+                                    title,
+                                    color = Gold,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
@@ -258,21 +218,18 @@ fun HoussniOneApp() {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(
-                                DarkCard,
-                                RoundedCornerShape(18.dp)
-                            )
+                            .background(DarkCard, RoundedCornerShape(18.dp))
                             .padding(15.dp),
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
-                        listOf("Home", "Live TV", "Movies", "Sports").forEach {
+                        listOf("Home", "Live TV", "Movies", "Player").forEach {
                             Text(
-                                text = it,
+                                it,
                                 color = if (selected == it) Gold else Muted,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .clickable { selected = it }
+                                    .clickable { selected = if (it == "Home") "Home" else "Player" }
                                     .focusable()
                                     .padding(5.dp)
                             )
@@ -286,9 +243,175 @@ fun HoussniOneApp() {
                         color = Muted,
                         fontSize = 10.sp,
                         modifier = Modifier.fillMaxWidth(),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        textAlign = TextAlign.Center
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun MediaPlayerScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+
+    var videoUrl by remember { mutableStateOf("") }
+    var fullScreen by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Enter a video URL to start") }
+
+    val player = remember {
+        ExoPlayer.Builder(context).build()
+    }
+
+    DisposableEffect(player) {
+        onDispose {
+            player.release()
+        }
+    }
+
+    val videoView: @Composable (Modifier) -> Unit = { modifier ->
+        AndroidView(
+            modifier = modifier,
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    this.player = player
+                    useController = true
+                    controllerShowTimeoutMs = 5000
+                    setShowBuffering(
+                        PlayerView.SHOW_BUFFERING_WHEN_PLAYING
+                    )
+                    isFocusable = true
+                    isFocusableInTouchMode = true
+                }
+            },
+            update = { it.player = player }
+        )
+    }
+
+    if (fullScreen) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        ) {
+            videoView(Modifier.fillMaxSize())
+
+            Button(
+                onClick = { fullScreen = false },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Gold,
+                    contentColor = Black
+                )
+            ) {
+                Text("EXIT FULL SCREEN")
+            }
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Black)
+                .padding(18.dp)
+        ) {
+            Text(
+                "HOUSSNI ONE",
+                color = Gold,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            Text(
+                "MEDIA PLAYER",
+                color = Muted,
+                fontSize = 12.sp,
+                letterSpacing = 2.sp
+            )
+
+            Spacer(Modifier.height(18.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(230.dp)
+                    .background(Color.Black, RoundedCornerShape(16.dp))
+            ) {
+                videoView(Modifier.fillMaxSize())
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = videoUrl,
+                onValueChange = { videoUrl = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Video URL") },
+                placeholder = { Text("https://example.com/video.mp4") },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Gold,
+                    focusedLabelColor = Gold,
+                    cursorColor = Gold,
+                    unfocusedBorderColor = Muted
+                )
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    if (videoUrl.startsWith("http://") ||
+                        videoUrl.startsWith("https://")
+                    ) {
+                        player.setMediaItem(
+                            MediaItem.fromUri(videoUrl.trim())
+                        )
+                        player.prepare()
+                        player.play()
+                        message = "Loading video..."
+                    } else {
+                        message = "Please enter a valid video URL"
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusable(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Gold,
+                    contentColor = Black
+                )
+            ) {
+                Text("PLAY VIDEO", fontWeight = FontWeight.Bold)
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Button(
+                onClick = { fullScreen = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusable(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = DarkCard,
+                    contentColor = Gold
+                )
+            ) {
+                Text("FULL SCREEN")
+            }
+
+            Text(
+                message,
+                color = Muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            TextButton(onClick = onBack) {
+                Text("← BACK TO HOME", color = Gold)
             }
         }
     }
@@ -327,7 +450,7 @@ fun CategoryCard(
             Spacer(Modifier.height(7.dp))
             Text(
                 title,
-                color = if (selected) Gold else Color.White,
+                color = Color.White,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
