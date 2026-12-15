@@ -74,7 +74,7 @@ fun RemoteFocusButton(
 
 
 private const val PLAYLIST_URL =
-    "https://iptv-org.github.io/iptv/index.m3u"
+    "https://ojslgbzwscbgnluhmcka.supabase.co/functions/v1/dynamic-function"
 
 private val TV_CATEGORIES = listOf(
     "All",
