@@ -890,26 +890,6 @@ fun PlayerScreen(
 
 // ما كاين حتى عنوان فوق الفيديو
 
-            Spacer(Modifier.width(12.dp))
-
-            Column {
-                Text(
-                    channel?.name ?: "HOUSSNI PLAYER",
-                    color = Gold,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    message,
-                    color = Muted,
-                    fontSize = 11.sp
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
         AndroidView(
     factory = { viewContext ->
         PlayerView(viewContext).apply {
