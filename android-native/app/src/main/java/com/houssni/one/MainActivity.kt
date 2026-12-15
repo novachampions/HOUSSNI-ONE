@@ -7,9 +7,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
@@ -42,12 +44,58 @@ private val White = Color.White
 private const val PLAYLIST_URL =
     "https://iptv-org.github.io/iptv/index.m3u"
 
+private val TV_CATEGORIES = listOf(
+    "All",
+    "Sports",
+    "Movies",
+    "News",
+    "Kids",
+    "Music",
+    "Documentary",
+    "Other"
+)
+
 data class TvChannel(
     val name: String,
     val url: String,
     val logo: String = "",
     val group: String = ""
 )
+
+private fun getChannelCategory(channel: TvChannel): String {
+    val text = "${channel.group} ${channel.name}".lowercase()
+
+    return when {
+        listOf(
+            "sport", "football", "soccer", "basketball",
+            "tennis", "cricket", "racing", "formula"
+        ).any { text.contains(it) } -> "Sports"
+
+        listOf(
+            "movie", "movies", "cinema", "film", "films"
+        ).any { text.contains(it) } -> "Movies"
+
+        listOf(
+            "news", "newschannel", "breaking"
+        ).any { text.contains(it) } -> "News"
+
+        listOf(
+            "kids", "kid", "children", "cartoon",
+            "animation", "junior"
+        ).any { text.contains(it) } -> "Kids"
+
+        listOf(
+            "music", "radio", "hits", "songs"
+        ).any { text.contains(it) } -> "Music"
+
+        listOf(
+            "documentary", "documentaries", "history",
+            "discovery", "nature"
+        ).any { text.contains(it) } -> "Documentary"
+
+        else -> "Other"
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,9 +151,7 @@ fun HoussniOneApp() {
                     onBack = { page = "Live TV" }
                 )
 
-                else -> PlaceholderScreen(
-                    title = page
-                )
+                else -> PlaceholderScreen(title = page)
             }
         }
 
@@ -155,11 +201,7 @@ fun HomeScreen(
 
                 Spacer(Modifier.weight(1f))
 
-                Text(
-                    "✦",
-                    color = Gold,
-                    fontSize = 30.sp
-                )
+                Text("✦", color = Gold, fontSize = 30.sp)
             }
         }
 
@@ -314,10 +356,7 @@ fun CategoryCard(
     Column(
         modifier = modifier
             .height(125.dp)
-            .background(
-                CardColor,
-                RoundedCornerShape(17.dp)
-            )
+            .background(CardColor, RoundedCornerShape(17.dp))
             .clickable { onClick() }
             .padding(15.dp),
         verticalArrangement = Arrangement.Center
@@ -333,11 +372,7 @@ fun CategoryCard(
             fontWeight = FontWeight.Bold
         )
 
-        Text(
-            subtitle,
-            color = Muted,
-            fontSize = 11.sp
-        )
+        Text(subtitle, color = Muted, fontSize = 11.sp)
     }
 }
 
@@ -349,10 +384,7 @@ fun ContinueCard(
     Column(
         modifier = modifier
             .height(95.dp)
-            .background(
-                CardColor,
-                RoundedCornerShape(14.dp)
-            )
+            .background(CardColor, RoundedCornerShape(14.dp))
             .padding(13.dp),
         verticalArrangement = Arrangement.Center
     ) {
@@ -405,6 +437,41 @@ fun BottomNavigationBar(
 }
 
 @Composable
+fun CategoryFilterChip(
+    title: String,
+    count: Int,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .background(
+                if (selected) Gold else CardColor,
+                RoundedCornerShape(20.dp)
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            title,
+            color = if (selected) Black else White,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.width(6.dp))
+
+        Text(
+            count.toString(),
+            color = if (selected) Black else Gold,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
 fun LiveTvScreen(
     onChannel: (TvChannel) -> Unit
 ) {
@@ -416,6 +483,7 @@ fun LiveTvScreen(
     var error by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var reload by remember { mutableIntStateOf(0) }
+    var selectedCategory by remember { mutableStateOf("All") }
 
     LaunchedEffect(reload) {
         loading = true
@@ -492,7 +560,6 @@ fun LiveTvScreen(
             if (channels.isEmpty()) {
                 error = "No channels found in playlist."
             }
-
         } catch (e: Exception) {
             error = "Could not load channels. Check your internet connection."
         }
@@ -500,9 +567,26 @@ fun LiveTvScreen(
         loading = false
     }
 
-    val filtered = channels.filter {
-        it.name.contains(search, ignoreCase = true) ||
-            it.group.contains(search, ignoreCase = true)
+    val categoryCounts = TV_CATEGORIES.associateWith { category ->
+        if (category == "All") {
+            channels.size
+        } else {
+            channels.count {
+                getChannelCategory(it) == category
+            }
+        }
+    }
+
+    val filtered = channels.filter { channel ->
+        val matchesCategory =
+            selectedCategory == "All" ||
+                getChannelCategory(channel) == selectedCategory
+
+        val matchesSearch =
+            channel.name.contains(search, ignoreCase = true) ||
+                channel.group.contains(search, ignoreCase = true)
+
+        matchesCategory && matchesSearch
     }
 
     Column(
@@ -551,10 +635,7 @@ fun LiveTvScreen(
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    CardColor,
-                    RoundedCornerShape(12.dp)
-                )
+                .background(CardColor, RoundedCornerShape(12.dp))
                 .padding(15.dp),
             decorationBox = { inner ->
                 if (search.isEmpty()) {
@@ -569,6 +650,36 @@ fun LiveTvScreen(
 
         Spacer(Modifier.height(12.dp))
 
+        if (!loading && error.isEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TV_CATEGORIES.forEach { category ->
+                    CategoryFilterChip(
+                        title = category,
+                        count = categoryCounts[category] ?: 0,
+                        selected = selectedCategory == category,
+                        onClick = {
+                            selectedCategory = category
+                        }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                "${filtered.size} channels found",
+                color = Muted,
+                fontSize = 11.sp
+            )
+
+            Spacer(Modifier.height(8.dp))
+        }
+
         when {
             loading -> {
                 Box(
@@ -579,7 +690,9 @@ fun LiveTvScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         CircularProgressIndicator(color = Gold)
+
                         Spacer(Modifier.height(12.dp))
+
                         Text(
                             "Loading channels...",
                             color = White
@@ -606,57 +719,72 @@ fun LiveTvScreen(
             }
 
             else -> {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(
-                        items = filtered,
-                        key = { it.url }
-                    ) { item ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    CardColor,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    onChannel(item)
-                                }
-                                .padding(15.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "▶",
-                                color = Gold,
-                                fontSize = 20.sp
-                            )
-
-                            Spacer(Modifier.width(12.dp))
-
-                            Column(
-                                modifier = Modifier.weight(1f)
+                if (filtered.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "No channels in this category.",
+                            color = Muted
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(
+                            items = filtered,
+                            key = { it.url }
+                        ) { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        CardColor,
+                                        RoundedCornerShape(12.dp)
+                                    )
+                                    .clickable {
+                                        onChannel(item)
+                                    }
+                                    .padding(15.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    item.name,
-                                    color = White,
-                                    fontWeight = FontWeight.Bold
+                                    "▶",
+                                    color = Gold,
+                                    fontSize = 20.sp
                                 )
 
-                                if (item.group.isNotBlank()) {
+                                Spacer(Modifier.width(12.dp))
+
+                                Column(
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     Text(
-                                        item.group,
+                                        item.name,
+                                        color = White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+
+                                    Text(
+                                        item.group.ifBlank {
+                                            getChannelCategory(item)
+                                        },
                                         color = Muted,
                                         fontSize = 11.sp
                                     )
                                 }
-                            }
 
-                            Text(
-                                "WATCH",
-                                color = Gold,
-                                fontSize = 11.sp
-                            )
+                                Text(
+                                    "WATCH",
+                                    color = Gold,
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
                     }
                 }
