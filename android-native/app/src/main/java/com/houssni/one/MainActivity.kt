@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,13 +22,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
-import androidx.compose.ui.text.style.TextAlign
 
 private val Black = Color(0xFF08090E)
 private val Gold = Color(0xFFFFC857)
@@ -36,6 +40,7 @@ private val Muted = Color(0xFF9CA3AF)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
@@ -94,11 +99,15 @@ fun HoussniOneApp() {
                                 letterSpacing = 2.sp
                             )
                         }
+
                         Text(
                             "PREMIUM",
                             color = Gold,
                             modifier = Modifier
-                                .background(DarkCard, RoundedCornerShape(20.dp))
+                                .background(
+                                    DarkCard,
+                                    RoundedCornerShape(20.dp)
+                                )
                                 .padding(13.dp),
                             fontWeight = FontWeight.Bold
                         )
@@ -121,19 +130,27 @@ fun HoussniOneApp() {
                             )
                             .padding(22.dp)
                     ) {
-                        Text("WELCOME TO", color = Gold, fontSize = 12.sp)
+                        Text(
+                            "WELCOME TO",
+                            color = Gold,
+                            fontSize = 12.sp
+                        )
+
                         Text(
                             "YOUR CINEMA",
                             color = Color.White,
                             fontSize = 27.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
+
                         Text(
                             "Movies • Series • Live Sports",
                             color = Muted,
                             fontSize = 12.sp
                         )
+
                         Spacer(Modifier.height(18.dp))
+
                         Button(
                             onClick = { selected = "Player" },
                             colors = ButtonDefaults.buttonColors(
@@ -147,18 +164,27 @@ fun HoussniOneApp() {
                 }
 
                 item {
-                    Text(
-                        "EXPLORE",
-                        color = Gold,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    listOf("Live TV", "Movies", "Series", "Sports")
-                        .chunked(2).forEach { group ->
+                    Column {
+                        Text(
+                            "EXPLORE",
+                            color = Gold,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        listOf(
+                            "Live TV",
+                            "Movies",
+                            "Series",
+                            "Sports"
+                        ).chunked(2).forEach { group ->
+
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(12.dp)
                             ) {
                                 group.forEach { category ->
                                     CategoryCard(
@@ -170,45 +196,62 @@ fun HoussniOneApp() {
                                     }
                                 }
                             }
+
                             Spacer(Modifier.height(12.dp))
                         }
+                    }
                 }
 
                 item {
-                    Text(
-                        "CONTINUE WATCHING",
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(listOf("Featured", "Popular", "Discover")) { title ->
-                            Box(
-                                modifier = Modifier
-                                    .width(155.dp)
-                                    .height(105.dp)
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                Color(0xFF252D40),
-                                                Color(0xFF3A2C19)
-                                            )
-                                        ),
-                                        RoundedCornerShape(16.dp)
-                                    )
-                                    .clickable { selected = "Player" }
-                                    .focusable()
-                                    .padding(13.dp),
-                                contentAlignment = Alignment.BottomStart
-                            ) {
-                                Text(
-                                    title,
-                                    color = Gold,
-                                    fontWeight = FontWeight.Bold
+                    Column {
+                        Text(
+                            "CONTINUE WATCHING",
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        LazyRow(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                listOf(
+                                    "Featured",
+                                    "Popular",
+                                    "Discover"
                                 )
+                            ) { title ->
+
+                                Box(
+                                    modifier = Modifier
+                                        .width(155.dp)
+                                        .height(105.dp)
+                                        .background(
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    Color(0xFF252D40),
+                                                    Color(0xFF3A2C19)
+                                                )
+                                            ),
+                                            RoundedCornerShape(16.dp)
+                                        )
+                                        .clickable {
+                                            selected = "Player"
+                                        }
+                                        .focusable()
+                                        .padding(13.dp),
+                                    contentAlignment =
+                                        Alignment.BottomStart
+                                ) {
+                                    Text(
+                                        title,
+                                        color = Gold,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
@@ -218,18 +261,39 @@ fun HoussniOneApp() {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(DarkCard, RoundedCornerShape(18.dp))
+                            .background(
+                                DarkCard,
+                                RoundedCornerShape(18.dp)
+                            )
                             .padding(15.dp),
-                        horizontalArrangement = Arrangement.SpaceAround
+                        horizontalArrangement =
+                            Arrangement.SpaceAround
                     ) {
-                        listOf("Home", "Live TV", "Movies", "Player").forEach {
+                        listOf(
+                            "Home",
+                            "Live TV",
+                            "Movies",
+                            "Player"
+                        ).forEach { item ->
+
                             Text(
-                                it,
-                                color = if (selected == it) Gold else Muted,
+                                item,
+                                color = if (selected == item) {
+                                    Gold
+                                } else {
+                                    Muted
+                                },
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .clickable { selected = if (it == "Home") "Home" else "Player" }
+                                    .clickable {
+                                        selected =
+                                            if (item == "Home") {
+                                                "Home"
+                                            } else {
+                                                "Player"
+                                            }
+                                    }
                                     .focusable()
                                     .padding(5.dp)
                             )
@@ -257,35 +321,41 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
 
     var videoUrl by remember { mutableStateOf("") }
     var fullScreen by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Enter a video URL to start") }
+    var message by remember {
+        mutableStateOf("Enter a video URL to start")
+    }
 
     val player = remember {
         ExoPlayer.Builder(context).build()
     }
 
     DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                message = "Playback error: ${error.errorCodeName}"
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                when (playbackState) {
+                    Player.STATE_BUFFERING -> {
+                        message = "Loading video..."
+                    }
+                    Player.STATE_READY -> {
+                        message = "Video ready"
+                    }
+                    Player.STATE_ENDED -> {
+                        message = "Video finished"
+                    }
+                }
+            }
+        }
+
+        player.addListener(listener)
+
         onDispose {
+            player.removeListener(listener)
             player.release()
         }
-    }
-
-    val videoView: @Composable (Modifier) -> Unit = { modifier ->
-        AndroidView(
-            modifier = modifier,
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    this.player = player
-                    useController = true
-                    controllerShowTimeoutMs = 5000
-                    setShowBuffering(
-                        PlayerView.SHOW_BUFFERING_WHEN_PLAYING
-                    )
-                    isFocusable = true
-                    isFocusableInTouchMode = true
-                }
-            },
-            update = { it.player = player }
-        )
     }
 
     if (fullScreen) {
@@ -294,7 +364,22 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-            videoView(Modifier.fillMaxSize())
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
+                    PlayerView(ctx).apply {
+                        this.player = player
+                        useController = true
+                        controllerShowTimeoutMs = 5000
+                        setShowBuffering(
+                            PlayerView.SHOW_BUFFERING_WHEN_PLAYING
+                        )
+                        isFocusable = true
+                        isFocusableInTouchMode = true
+                    }
+                },
+                update = { it.player = player }
+            )
 
             Button(
                 onClick = { fullScreen = false },
@@ -314,6 +399,7 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(Black)
+                .verticalScroll(rememberScrollState())
                 .padding(18.dp)
         ) {
             Text(
@@ -336,9 +422,27 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(230.dp)
-                    .background(Color.Black, RoundedCornerShape(16.dp))
+                    .background(
+                        Color.Black,
+                        RoundedCornerShape(16.dp)
+                    )
             ) {
-                videoView(Modifier.fillMaxSize())
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        PlayerView(ctx).apply {
+                            this.player = player
+                            useController = true
+                            controllerShowTimeoutMs = 5000
+                            setShowBuffering(
+                                PlayerView.SHOW_BUFFERING_WHEN_PLAYING
+                            )
+                            isFocusable = true
+                            isFocusableInTouchMode = true
+                        }
+                    },
+                    update = { it.player = player }
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -348,7 +452,9 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
                 onValueChange = { videoUrl = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Video URL") },
-                placeholder = { Text("https://example.com/video.mp4") },
+                placeholder = {
+                    Text("https://example.com/video.mp4")
+                },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Gold,
@@ -362,11 +468,14 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
 
             Button(
                 onClick = {
-                    if (videoUrl.startsWith("http://") ||
-                        videoUrl.startsWith("https://")
+                    val url = videoUrl.trim()
+
+                    if (
+                        url.startsWith("https://") ||
+                        url.startsWith("http://")
                     ) {
                         player.setMediaItem(
-                            MediaItem.fromUri(videoUrl.trim())
+                            MediaItem.fromUri(url)
                         )
                         player.prepare()
                         player.play()
@@ -383,7 +492,10 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
                     contentColor = Black
                 )
             ) {
-                Text("PLAY VIDEO", fontWeight = FontWeight.Bold)
+                Text(
+                    "PLAY VIDEO",
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             Spacer(Modifier.height(8.dp))
@@ -408,11 +520,19 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(vertical = 12.dp)
             )
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(20.dp))
 
-            TextButton(onClick = onBack) {
-                Text("← BACK TO HOME", color = Gold)
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.focusable()
+            ) {
+                Text(
+                    "← BACK TO HOME",
+                    color = Gold
+                )
             }
+
+            Spacer(Modifier.height(25.dp))
         }
     }
 }
@@ -428,7 +548,11 @@ fun CategoryCard(
         modifier = modifier
             .height(105.dp)
             .background(
-                if (selected) Color(0xFF3A2D19) else DarkCard,
+                if (selected) {
+                    Color(0xFF3A2D19)
+                } else {
+                    DarkCard
+                },
                 RoundedCornerShape(18.dp)
             )
             .clickable { onClick() }
@@ -436,7 +560,9 @@ fun CategoryCard(
             .padding(14.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 when (title) {
                     "Live TV" -> "▶"
@@ -447,10 +573,12 @@ fun CategoryCard(
                 color = Gold,
                 fontSize = 23.sp
             )
+
             Spacer(Modifier.height(7.dp))
+
             Text(
                 title,
-                color = Color.White,
+                color = if (selected) Gold else Color.White,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
