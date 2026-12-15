@@ -44,6 +44,35 @@ private val CardColor = Color(0xFF171923)
 private val Muted = Color(0xFF9DA3B4)
 private val White = Color.White
 
+@Composable
+fun RemoteFocusButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = modifier
+            .onFocusChanged { focused = it.isFocused }
+            .background(
+                if (focused) Color(0xFF34303A) else Color.Transparent,
+                RoundedCornerShape(14.dp)
+            )
+            .border(
+                width = if (focused) 3.dp else 0.dp,
+                color = Gold,
+                shape = RoundedCornerShape(14.dp)
+            )
+            .clickable { onClick() }
+            .focusable()
+            .padding(5.dp)
+    ) {
+        content()
+    }
+}
+
+
 private const val PLAYLIST_URL =
     "https://iptv-org.github.io/iptv/index.m3u"
 
