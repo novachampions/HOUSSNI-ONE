@@ -848,7 +848,6 @@ fun PlayerScreen(
 
     DisposableEffect(exoPlayer) {
         val listener = object : Player.Listener {
-
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 playing = isPlaying
             }
@@ -878,39 +877,38 @@ fun PlayerScreen(
     LaunchedEffect(channel?.url) {
         if (channel != null) {
             message = "Connecting..."
-
-            exoPlayer.setMediaItem(
-                MediaItem.fromUri(channel.url)
-            )
-
+            exoPlayer.setMediaItem(MediaItem.fromUri(channel.url))
             exoPlayer.prepare()
             exoPlayer.playWhenReady = true
         }
     }
 
-// ما كاين حتى عنوان فوق الفيديو
-
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Black)
+    ) {
         AndroidView(
-    factory = { viewContext ->
-        PlayerView(viewContext).apply {
-            player = exoPlayer
-            useController = true
-            controllerAutoShow = true
-            controllerShowTimeoutMs = 4000
-            controllerHideOnTouch = true
-            setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-        }
-    },
-    update = { playerView ->
-        playerView.player = exoPlayer
-    },
-    modifier = Modifier
-        .fillMaxWidth()
-        .weight(1f)
-)
-
-            }
+            factory = { viewContext ->
+                PlayerView(viewContext).apply {
+                    player = exoPlayer
+                    useController = true
+                    controllerAutoShow = true
+                    controllerShowTimeoutMs = 4000
+                    controllerHideOnTouch = true
+                    setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                }
+            },
+            update = { playerView ->
+                playerView.player = exoPlayer
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f)
+        )
+    }
 }
+
 
 @Composable
 fun PlaceholderScreen(title: String) {
