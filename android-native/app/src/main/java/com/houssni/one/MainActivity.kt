@@ -916,47 +916,8 @@ fun PlayerScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Button(
-                onClick = {
-                    exoPlayer.seekBack()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = CardColor
-                )
-            ) {
-                Text("−10s", color = Gold)
-            }
-
-            Button(
-                onClick = {
-                    if (exoPlayer.isPlaying) {
-                        exoPlayer.pause()
-                    } else {
-                        exoPlayer.play()
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Gold
-                )
-            ) {
-                Text(
-                    if (playing) "PAUSE" else "PLAY",
-                    color = Black
-                )
-            }
-
-            Button(
-                onClick = {
-                    exoPlayer.seekForward()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = CardColor
-                )
-            ) {
-                Text("+10s", color = Gold)
-            }
-        }
-    }
+              }
+}
 }
 
 @Composable
