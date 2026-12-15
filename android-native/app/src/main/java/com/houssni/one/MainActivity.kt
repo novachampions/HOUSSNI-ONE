@@ -1,61 +1,61 @@
 
 package com.houssni.one
 
-import android.content.Context
-import android.media.AudioManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
-import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.URL
 
-private val Black = Color(0xFF08090E)
-private val Gold = Color(0xFFFFC857)
-private val DarkCard = Color(0xFF171C29)
-private val Muted = Color(0xFF9CA3AF)
+private val Black = Color(0xFF080808)
+private val Gold = Color(0xFFD4AF37)
+private val DarkCard = Color(0xFF191919)
+private val Muted = Color(0xFFAAAAAA)
+private val White = Color.White
+
+private const val PLAYLIST_URL =
+    "https://iptv-org.github.io/iptv/index.m3u"
+
+data class TvChannel(
+    val name: String,
+    val url: String,
+    val logo: String = "",
+    val group: String = ""
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    background = Black,
-                    surface = DarkCard,
-                    primary = Gold,
-                    onPrimary = Black
-                )
-            ) {
+            MaterialTheme {
                 HoussniOneApp()
             }
         }
@@ -64,211 +64,312 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun HoussniOneApp() {
-    var selected by remember { mutableStateOf("Home") }
+    var page by remember { mutableStateOf("Home") }
+    var selectedChannel by remember { mutableStateOf<TvChannel?>(null) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Black
+    when (page) {
+        "Home" -> HomeScreen(
+            onLive = { page = "Live TV" },
+            onMovies = { page = "Movies" },
+            onSeries = { page = "Series" },
+            onSports = { page = "Sports" }
+        )
+
+        "Live TV" -> LiveTvScreen(
+            onBack = { page = "Home" },
+            onChannel = {
+                selectedChannel = it
+                page = "Player"
+            }
+        )
+
+        "Player" -> PlayerScreen(
+            channel = selectedChannel,
+            onBack = { page = "Live TV" }
+        )
+
+        else -> PlaceholderScreen(
+            title = page,
+            onBack = { page = "Home" }
+        )
+    }
+}
+
+@Composable
+fun HomeScreen(
+    onLive: () -> Unit,
+    onMovies: () -> Unit,
+    onSeries: () -> Unit,
+    onSports: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Black)
+            .padding(22.dp)
     ) {
-        if (selected == "Player") {
-            MediaPlayerScreen(
-                onBack = { selected = "Home" }
+        Text(
+            "HOUSSNI ONE",
+            color = Gold,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Black
+        )
+
+        Text(
+            "YOUR ENTERTAINMENT WORLD",
+            color = Muted,
+            fontSize = 12.sp
+        )
+
+        Spacer(Modifier.height(28.dp))
+
+        Text(
+            "Discover",
+            color = White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        HomeCategory("LIVE TV", "Watch television channels", onLive)
+        HomeCategory("MOVIES", "Movies library", onMovies)
+        HomeCategory("SERIES", "Your favorite series", onSeries)
+        HomeCategory("SPORTS", "Sports entertainment", onSports)
+
+        Spacer(Modifier.weight(1f))
+
+        Text(
+            "HOUSSNI ONE • PREMIUM EXPERIENCE",
+            color = Gold,
+            fontSize = 11.sp
+        )
+    }
+}
+
+@Composable
+fun HomeCategory(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .background(DarkCard, RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .padding(18.dp)
+    ) {
+        Text(
+            title,
+            color = Gold,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            subtitle,
+            color = Muted,
+            fontSize = 13.sp
+        )
+    }
+}
+
+@Composable
+fun LiveTvScreen(
+    onBack: () -> Unit,
+    onChannel: (TvChannel) -> Unit
+) {
+    var channels by remember { mutableStateOf<List<TvChannel>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf("") }
+    var search by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        loading = true
+        error = ""
+
+        try {
+            channels = withContext(Dispatchers.IO) {
+                val connection = URL(PLAYLIST_URL).openConnection()
+                connection.connectTimeout = 20000
+                connection.readTimeout = 30000
+                connection.setRequestProperty(
+                    "User-Agent",
+                    "HOUSSNI-ONE/1.0"
+                )
+
+                connection.getInputStream().bufferedReader().use { reader ->
+                    val result = mutableListOf<TvChannel>()
+                    var pendingName = ""
+                    var pendingLogo = ""
+                    var pendingGroup = ""
+
+                    reader.forEachLine { rawLine ->
+                        val line = rawLine.trim()
+
+                        if (line.startsWith("#EXTINF", true)) {
+                            pendingName = line.substringAfterLast(",").trim()
+                            pendingLogo = Regex("""tvg-logo="([^"]*)"""")
+                                .find(line)?.groupValues?.get(1).orEmpty()
+                            pendingGroup = Regex("""group-title="([^"]*)"""")
+                                .find(line)?.groupValues?.get(1).orEmpty()
+                        } else if (
+                            line.isNotEmpty() &&
+                            !line.startsWith("#") &&
+                            pendingName.isNotEmpty()
+                        ) {
+                            result.add(
+                                TvChannel(
+                                    name = pendingName,
+                                    url = line,
+                                    logo = pendingLogo,
+                                    group = pendingGroup
+                                )
+                            )
+                            pendingName = ""
+                            pendingLogo = ""
+                            pendingGroup = ""
+                        }
+                    }
+
+                    result.take(500)
+                }
+            }
+
+            if (channels.isEmpty()) {
+                error = "No channels found in playlist."
+            }
+        } catch (e: Exception) {
+            error = "Could not load channels. Check your internet connection."
+        }
+
+        loading = false
+    }
+
+    val filtered = channels.filter {
+        it.name.contains(search, ignoreCase = true) ||
+            it.group.contains(search, ignoreCase = true)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Black)
+            .padding(18.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "‹",
+                color = Gold,
+                fontSize = 34.sp,
+                modifier = Modifier.clickable { onBack() }
             )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 24.dp,
-                    bottom = 30.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(22.dp)
-            ) {
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                "HOUSSNI ONE",
-                                color = Gold,
-                                fontSize = 27.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                "YOUR ENTERTAINMENT WORLD",
-                                color = Muted,
-                                fontSize = 10.sp,
-                                letterSpacing = 2.sp
-                            )
-                        }
 
-                        Text(
-                            "PREMIUM",
-                            color = Gold,
-                            modifier = Modifier
-                                .background(DarkCard, RoundedCornerShape(20.dp))
-                                .padding(13.dp),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+            Spacer(Modifier.width(12.dp))
+
+            Column {
+                Text(
+                    "LIVE TV",
+                    color = Gold,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "${channels.size} channels loaded",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        BasicTextField(
+            value = search,
+            onValueChange = { search = it },
+            singleLine = true,
+            textStyle = TextStyle(color = White, fontSize = 16.sp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(DarkCard, RoundedCornerShape(12.dp))
+                .padding(15.dp),
+            decorationBox = { inner ->
+                if (search.isEmpty()) {
+                    Text("Search channels...", color = Muted)
                 }
+                inner()
+            }
+        )
 
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        Color(0xFF343044),
-                                        Color(0xFF171C29),
-                                        Color(0xFF392B16)
-                                    )
-                                ),
-                                RoundedCornerShape(24.dp)
-                            )
-                            .padding(22.dp)
-                    ) {
-                        Text("WELCOME TO", color = Gold, fontSize = 12.sp)
-                        Text(
-                            "YOUR CINEMA",
-                            color = Color.White,
-                            fontSize = 27.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "Movies • Series • Live Sports",
-                            color = Muted,
-                            fontSize = 12.sp
-                        )
+        Spacer(Modifier.height(12.dp))
 
-                        Spacer(Modifier.height(18.dp))
-
-                        Button(
-                            onClick = { selected = "Player" },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Gold,
-                                contentColor = Black
-                            )
-                        ) {
-                            Text("OPEN MEDIA PLAYER")
-                        }
-                    }
-                }
-
-                item {
-                    Column {
-                        Text(
-                            "EXPLORE",
-                            color = Gold,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp
-                        )
-
+        when {
+            loading -> {
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = Gold)
                         Spacer(Modifier.height(12.dp))
-
-                        listOf("Live TV", "Movies", "Series", "Sports")
-                            .chunked(2).forEach { group ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    group.forEach { category ->
-                                        CategoryCard(
-                                            title = category,
-                                            selected = false,
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            selected = "Player"
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(12.dp))
-                            }
+                        Text("Loading channels...", color = White)
                     }
                 }
+            }
 
-                item {
-                    Column {
-                        Text(
-                            "CONTINUE WATCHING",
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Spacer(Modifier.height(12.dp))
-
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(listOf("Featured", "Popular", "Discover")) { title ->
-                                Box(
-                                    modifier = Modifier
-                                        .width(155.dp)
-                                        .height(105.dp)
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    Color(0xFF252D40),
-                                                    Color(0xFF3A2C19)
-                                                )
-                                            ),
-                                            RoundedCornerShape(16.dp)
-                                        )
-                                        .clickable { selected = "Player" }
-                                        .focusable()
-                                        .padding(13.dp),
-                                    contentAlignment = Alignment.BottomStart
-                                ) {
-                                    Text(
-                                        title,
-                                        color = Gold,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(DarkCard, RoundedCornerShape(18.dp))
-                            .padding(15.dp),
-                        horizontalArrangement = Arrangement.SpaceAround
-                    ) {
-                        listOf("Home", "Live TV", "Movies", "Player").forEach { item ->
-                            Text(
-                                item,
-                                color = if (selected == item) Gold else Muted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
-                                    .clickable {
-                                        selected = if (item == "Home") "Home" else "Player"
-                                    }
-                                    .focusable()
-                                    .padding(5.dp)
-                            )
-                        }
-                    }
-                }
-
-                item {
+            error.isNotEmpty() -> {
+                Column {
+                    Text(error, color = Color.Red)
+                    Spacer(Modifier.height(12.dp))
                     Text(
-                        "HOUSSNI ONE • PREMIUM EXPERIENCE",
-                        color = Muted,
-                        fontSize = 10.sp,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
+                        "Please check your connection and try again.",
+                        color = Muted
                     )
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(filtered) { channel ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    DarkCard,
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .clickable { onChannel(channel) }
+                                .padding(15.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("▶", color = Gold, fontSize = 20.sp)
+
+                            Spacer(Modifier.width(14.dp))
+
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    channel.name,
+                                    color = White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (channel.group.isNotBlank()) {
+                                    Text(
+                                        channel.group,
+                                        color = Muted,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+
+                            Text("WATCH", color = Gold, fontSize = 11.sp)
+                        }
+                    }
                 }
             }
         }
@@ -276,46 +377,46 @@ fun HoussniOneApp() {
 }
 
 @Composable
-fun MediaPlayerScreen(onBack: () -> Unit) {
+fun PlayerScreen(
+    channel: TvChannel?,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
-    val audioManager = remember {
-        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    var message by remember { mutableStateOf("Ready to play") }
+    var playing by remember { mutableStateOf(false) }
+
+    val player = remember {
+        ExoPlayer.Builder(context).build()
     }
 
-    var videoUrl by remember { mutableStateOf("") }
-    var fullScreen by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Enter a video URL to start") }
-    var isPlaying by remember { mutableStateOf(false) }
-    var currentPosition by remember { mutableLongStateOf(0L) }
-    var duration by remember { mutableLongStateOf(0L) }
+    DisposableEffect(player) {
+        onDispose {
+            player.release()
+        }
+    }
 
-    val focusRequester = remember { FocusRequester() }
-
-   val player = remember {
-    ExoPlayer.Builder(context).build()
-}
-    BackHandler(enabled = fullScreen) {
-        fullScreen = false
+    LaunchedEffect(channel) {
+        if (channel != null) {
+            message = "Connecting..."
+            try {
+                player.setMediaItem(MediaItem.fromUri(channel.url))
+                player.prepare()
+                player.playWhenReady = true
+                message = "Connecting to ${channel.name}"
+            } catch (e: Exception) {
+                message = "Unable to play this channel"
+            }
+        }
     }
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                message = "Playback error: ${error.errorCodeName}"
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playing = isPlaying
             }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                when (playbackState) {
-                    Player.STATE_BUFFERING -> message = "Loading video..."
-                    Player.STATE_READY -> message = "Video ready"
-                    Player.STATE_ENDED -> message = "Video finished"
-                    Player.STATE_IDLE -> message = "Player ready"
-                }
-                duration = player.duration.coerceAtLeast(0L)
-            }
-
-            override fun onIsPlayingChanged(playing: Boolean) {
-                isPlaying = playing
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                message = "Playback error. Try another channel."
             }
         }
 
@@ -323,402 +424,133 @@ fun MediaPlayerScreen(onBack: () -> Unit) {
 
         onDispose {
             player.removeListener(listener)
-            player.release()
         }
     }
 
-    LaunchedEffect(player) {
-        while (true) {
-            currentPosition = player.currentPosition.coerceAtLeast(0L)
-            duration = player.duration.coerceAtLeast(0L)
-            isPlaying = player.isPlaying
-            kotlinx.coroutines.delay(500)
-        }
-    }
-
-    LaunchedEffect(fullScreen) {
-        focusRequester.requestFocus()
-    }
-
-    val keyHandler: (KeyEvent) -> Boolean = { event ->
-        if (event.type == KeyEventType.KeyDown) {
-            when (event.key) {
-                Key.DirectionLeft -> {
-                    player.seekBack()
-                    true
-                }
-                Key.DirectionRight -> {
-                    player.seekForward()
-                    true
-                }
-                Key.Enter, Key.DirectionCenter -> {
-                    if (player.isPlaying) player.pause() else player.play()
-                    true
-                }
-                Key.Back, Key.Escape -> {
-                    if (fullScreen) {
-                        fullScreen = false
-                        true
-                    } else {
-                        false
-                    }
-                }
-                else -> false
-            }
-        } else {
-            false
-        }
-    }
-
-    if (fullScreen) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .onPreviewKeyEvent(keyHandler)
-                .focusRequester(focusRequester)
-                .focusable()
-        ) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        this.player = player
-                        useController = false
-                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                        isFocusable = false
-                        isFocusableInTouchMode = false
-                    }
-                },
-                update = { it.player = player }
-            )
-
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color(0xCC08090E))
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                PlayerProgress(
-                    position = currentPosition,
-                    duration = duration,
-                    onSeek = { player.seekTo(it) }
-                )
-
-                PlayerButtons(
-                    isPlaying = isPlaying,
-                    onPlayPause = {
-                        if (player.isPlaying) player.pause() else player.play()
-                    },
-                    onBack10 = { player.seekBack() },
-                    onForward10 = { player.seekForward() },
-                    onVolumeDown = {
-                        audioManager.adjustStreamVolume(
-                            AudioManager.STREAM_MUSIC,
-                            AudioManager.ADJUST_LOWER,
-                            0
-                        )
-                    },
-                    onVolumeUp = {
-                        audioManager.adjustStreamVolume(
-                            AudioManager.STREAM_MUSIC,
-                            AudioManager.ADJUST_RAISE,
-                            0
-                        )
-                    }
-                )
-
-                Button(
-                    onClick = { fullScreen = false },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Gold,
-                        contentColor = Black
-                    )
-                ) {
-                    Text("EXIT FULL SCREEN")
-                }
-            }
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Black)
-                .verticalScroll(rememberScrollState())
-                .padding(18.dp)
-        ) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Black)
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "HOUSSNI ONE",
+                "‹",
                 color = Gold,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 34.sp,
+                modifier = Modifier.clickable { onBack() }
             )
 
-            Text(
-                "MEDIA PLAYER",
-                color = Muted,
-                fontSize = 12.sp,
-                letterSpacing = 2.sp
-            )
+            Spacer(Modifier.width(12.dp))
 
-            Spacer(Modifier.height(18.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(230.dp)
-                    .background(Color.Black, RoundedCornerShape(16.dp))
-                    .onPreviewKeyEvent(keyHandler)
-                    .focusRequester(focusRequester)
-                    .focusable()
-            ) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { ctx ->
-                        PlayerView(ctx).apply {
-                            this.player = player
-                            useController = false
-                            setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                            isFocusable = false
-                            isFocusableInTouchMode = false
-                        }
-                    },
-                    update = { it.player = player }
+            Column {
+                Text(
+                    channel?.name ?: "HOUSSNI PLAYER",
+                    color = Gold,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
                 )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            PlayerProgress(
-                position = currentPosition,
-                duration = duration,
-                onSeek = { player.seekTo(it) }
-            )
-
-            PlayerButtons(
-                isPlaying = isPlaying,
-                onPlayPause = {
-                    if (player.isPlaying) player.pause() else player.play()
-                },
-                onBack10 = { player.seekBack() },
-                onForward10 = { player.seekForward() },
-                onVolumeDown = {
-                    audioManager.adjustStreamVolume(
-                        AudioManager.STREAM_MUSIC,
-                        AudioManager.ADJUST_LOWER,
-                        0
-                    )
-                },
-                onVolumeUp = {
-                    audioManager.adjustStreamVolume(
-                        AudioManager.STREAM_MUSIC,
-                        AudioManager.ADJUST_RAISE,
-                        0
-                    )
-                }
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = videoUrl,
-                onValueChange = { videoUrl = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Video URL") },
-                placeholder = { Text("https://example.com/video.mp4") },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Gold,
-                    focusedLabelColor = Gold,
-                    cursorColor = Gold,
-                    unfocusedBorderColor = Muted
-                )
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            Button(
-                onClick = {
-                    val url = videoUrl.trim()
-                    if (url.startsWith("https://") || url.startsWith("http://")) {
-                        player.setMediaItem(MediaItem.fromUri(url))
-                        player.prepare()
-                        player.play()
-                        message = "Loading video..."
-                    } else {
-                        message = "Please enter a valid video URL"
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Gold,
-                    contentColor = Black
-                )
-            ) {
-                Text("PLAY VIDEO", fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            Button(
-                onClick = { fullScreen = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = DarkCard,
-                    contentColor = Gold
-                )
-            ) {
-                Text("FULL SCREEN")
-            }
-
-            Text(
-                message,
-                color = Muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(vertical = 12.dp)
-            )
-
-            TextButton(onClick = onBack) {
-                Text("← BACK TO HOME", color = Gold)
+                Text(message, color = Muted, fontSize = 12.sp)
             }
         }
-    }
-}
 
-@Composable
-fun PlayerProgress(
-    position: Long,
-    duration: Long,
-    onSeek: (Long) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Slider(
-            value = if (duration > 0) {
-                position.coerceIn(0L, duration).toFloat()
-            } else 0f,
-            onValueChange = { onSeek(it.toLong()) },
-            valueRange = 0f..(duration.coerceAtLeast(1L).toFloat()),
-            enabled = duration > 0,
-            colors = SliderDefaults.colors(
-                thumbColor = Gold,
-                activeTrackColor = Gold,
-                inactiveTrackColor = DarkCard
-            )
+        Spacer(Modifier.height(14.dp))
+
+        AndroidView(
+            factory = {
+                PlayerView(it).apply {
+                    this.player = player
+                    useController = true
+                }
+            },
+            update = {
+                it.player = player
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .background(Color.Black)
         )
+
+        Spacer(Modifier.height(12.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(formatTime(position), color = Muted, fontSize = 11.sp)
-            Text(formatTime(duration), color = Muted, fontSize = 11.sp)
+            Button(
+                onClick = { player.seekBack() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = DarkCard
+                )
+            ) {
+                Text("−10s", color = Gold)
+            }
+
+            Button(
+                onClick = {
+                    if (player.isPlaying) {
+                        player.pause()
+                    } else {
+                        player.play()
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Gold
+                )
+            ) {
+                Text(
+                    if (playing) "PAUSE" else "PLAY",
+                    color = Black
+                )
+            }
+
+            Button(
+                onClick = { player.seekForward() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = DarkCard
+                )
+            ) {
+                Text("+10s", color = Gold)
+            }
         }
     }
 }
 
 @Composable
-fun PlayerButtons(
-    isPlaying: Boolean,
-    onPlayPause: () -> Unit,
-    onBack10: () -> Unit,
-    onForward10: () -> Unit,
-    onVolumeDown: () -> Unit,
-    onVolumeUp: () -> Unit
+fun PlaceholderScreen(
+    title: String,
+    onBack: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxSize()
+            .background(Black)
+            .padding(22.dp)
     ) {
-        PlayerControlButton("− VOL", onVolumeDown)
-        PlayerControlButton("⏪ 10", onBack10)
-
-        Button(
-            onClick = onPlayPause,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Gold,
-                contentColor = Black
-            )
-        ) {
-            Text(if (isPlaying) "Ⅱ PAUSE" else "▶ PLAY")
-        }
-
-        PlayerControlButton("10 ⏩", onForward10)
-        PlayerControlButton("+ VOL", onVolumeUp)
-    }
-}
-
-@Composable
-fun PlayerControlButton(
-    label: String,
-    onClick: () -> Unit
-) {
-    TextButton(onClick = onClick) {
         Text(
-            label,
+            "‹ BACK",
             color = Gold,
-            fontSize = 11.sp,
+            fontSize = 18.sp,
+            modifier = Modifier.clickable { onBack() }
+        )
+
+        Spacer(Modifier.height(30.dp))
+
+        Text(
+            title,
+            color = Gold,
+            fontSize = 28.sp,
             fontWeight = FontWeight.Bold
         )
-    }
-}
 
-fun formatTime(milliseconds: Long): String {
-    val totalSeconds = (milliseconds / 1000).coerceAtLeast(0)
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
+        Spacer(Modifier.height(12.dp))
 
-    return if (hours > 0) {
-        String.format("%d:%02d:%02d", hours, minutes, seconds)
-    } else {
-        String.format("%02d:%02d", minutes, seconds)
-    }
-}
-
-@Composable
-fun CategoryCard(
-    title: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .height(105.dp)
-            .background(
-                if (selected) Color(0xFF3A2D19) else DarkCard,
-                RoundedCornerShape(18.dp)
-            )
-            .clickable { onClick() }
-            .focusable()
-            .padding(14.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                when (title) {
-                    "Live TV" -> "▶"
-                    "Movies" -> "▣"
-                    "Series" -> "▤"
-                    else -> "⚽"
-                },
-                color = Gold,
-                fontSize = 23.sp
-            )
-
-            Spacer(Modifier.height(7.dp))
-
-            Text(
-                title,
-                color = if (selected) Gold else Color.White,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Text(
+            "Coming soon",
+            color = White,
+            fontSize = 16.sp
+        )
     }
 }
