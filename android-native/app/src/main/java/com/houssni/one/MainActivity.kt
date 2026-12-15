@@ -888,23 +888,7 @@ fun PlayerScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Black)
-            .padding(15.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "‹",
-                color = Gold,
-                fontSize = 32.sp,
-                modifier = Modifier.clickable {
-                    onBack()
-                }
-            )
+// ما كاين حتى عنوان فوق الفيديو
 
             Spacer(Modifier.width(12.dp))
 
