@@ -385,26 +385,30 @@ fun CategoryCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .height(125.dp)
-            .background(CardColor, RoundedCornerShape(17.dp))
-            .clickable { onClick() }
-            .padding(15.dp),
-        verticalArrangement = Arrangement.Center
+    RemoteFocusButton(
+        onClick = onClick,
+        modifier = modifier.height(125.dp)
     ) {
-        Text(emoji, fontSize = 25.sp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CardColor, RoundedCornerShape(12.dp))
+                .padding(15.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(emoji, fontSize = 25.sp)
 
-        Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(7.dp))
 
-        Text(
-            title,
-            color = Gold,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
-        )
+            Text(
+                title,
+                color = Gold,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
 
-        Text(subtitle, color = Muted, fontSize = 11.sp)
+            Text(subtitle, color = Muted, fontSize = 11.sp)
+        }
     }
 }
 
