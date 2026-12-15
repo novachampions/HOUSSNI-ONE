@@ -431,42 +431,43 @@ fun ContinueCard(
 
 @Composable
 fun BottomNavigationBar(
-    current: String,
-    onSelect: (String) -> Unit
+    currentPage: String,
+    onNavigate: (String) -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF11131B))
-            .navigationBarsPadding()
-            .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly
+            .background(Black)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceAround
     ) {
-        val tabs = listOf(
-            "Home" to "⌂",
-            "Live TV" to "▣",
+        val items = listOf(
+            "Home" to "🏠",
+            "Live TV" to "📺",
             "Movies" to "🎬",
-            "Sports" to "⚽"
+            "Series" to "📂"
         )
 
-        tabs.forEach { tab ->
-            Column(
-                modifier = Modifier
-                    .clickable { onSelect(tab.first) }
-                    .padding(horizontal = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        items.forEach { (title, emoji) ->
+            RemoteFocusButton(
+                onClick = { onNavigate(title) },
+                modifier = Modifier.weight(1f)
             ) {
-                Text(
-                    tab.second,
-                    color = if (current == tab.first) Gold else Muted,
-                    fontSize = 19.sp
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(emoji, fontSize = 20.sp)
 
-                Text(
-                    tab.first,
-                    color = if (current == tab.first) Gold else Muted,
-                    fontSize = 10.sp
-                )
+                    Text(
+                        title,
+                        color = if (currentPage == title) Gold else Muted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
