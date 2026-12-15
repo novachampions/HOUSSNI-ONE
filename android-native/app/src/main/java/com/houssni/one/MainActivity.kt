@@ -927,19 +927,23 @@ fun PlayerScreen(
         Spacer(Modifier.height(12.dp))
 
         AndroidView(
-            factory = { viewContext ->
-                PlayerView(viewContext).apply {
-                    player = exoPlayer
-                    useController = true
-                }
-            },
-            update = { playerView ->
-                playerView.player = exoPlayer
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        )
+    factory = { viewContext ->
+        PlayerView(viewContext).apply {
+            player = exoPlayer
+            useController = true
+            controllerAutoShow = true
+            controllerShowTimeoutMs = 4000
+            controllerHideOnTouch = true
+            setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+        }
+    },
+    update = { playerView ->
+        playerView.player = exoPlayer
+    },
+    modifier = Modifier
+        .fillMaxWidth()
+        .weight(1f)
+)
 
         Spacer(Modifier.height(12.dp))
 
