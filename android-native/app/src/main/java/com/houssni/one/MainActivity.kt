@@ -271,18 +271,22 @@ fun HomeScreen(
 
                 Spacer(Modifier.height(18.dp))
 
-                Button(
-                    onClick = onLive,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Gold
-                    )
-                ) {
-                    Text(
-                        "WATCH LIVE TV  ▶",
-                        color = Black,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                RemoteFocusButton(
+    onClick = onLive,
+    modifier = Modifier
+        .background(Gold, RoundedCornerShape(12.dp))
+        .padding(horizontal = 8.dp, vertical = 4.dp)
+) {
+    Text(
+        "WATCH LIVE TV  ▶",
+        color = Black,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(
+            horizontal = 18.dp,
+            vertical = 12.dp
+        )
+    )
+}
             }
         }
 
