@@ -787,57 +787,46 @@ fun LiveTvScreen(
                     mutableStateOf(false)
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged {
-                            focused = it.isFocused
-                        }
-                        .background(
-                            if (focused) Color(0xFF292A35) else CardColor,
-                            RoundedCornerShape(12.dp)
-                        )
-                        .border(
-                            width = if (focused) 3.dp else 1.dp,
-                            color = if (focused) Gold else
-                                Color(0xFF292A35),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clickable {
-                            onChannel(item)
-                        }
-                        .padding(15.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("▶", color = Gold, fontSize = 20.sp)
+               RemoteFocusButton(
+    onClick = { onChannel(item) },
+    modifier = Modifier.fillMaxWidth()
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CardColor, RoundedCornerShape(12.dp))
+            .padding(15.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("▶", color = Gold, fontSize = 20.sp)
 
-                    Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(12.dp))
 
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            item.name,
-                            color = White,
-                            fontWeight = FontWeight.Bold
-                        )
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                item.name,
+                color = White,
+                fontWeight = FontWeight.Bold
+            )
 
-                        Text(
-                            item.group.ifBlank {
-                                getChannelCategory(item)
-                            },
-                            color = Muted,
-                            fontSize = 11.sp
-                        )
-                    }
+            Text(
+                item.group.ifBlank {
+                    getChannelCategory(item)
+                },
+                color = Muted,
+                fontSize = 11.sp
+            )
+        }
 
-                    Text(
-                        "WATCH",
-                        color = Gold,
-                        fontSize = 11.sp
-                    )
-                }
-            }
+        Text(
+            "WATCH",
+            color = Gold,
+            fontSize = 11.sp
+        )
+    }
+}
         }
     }
 }
