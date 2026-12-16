@@ -74,7 +74,7 @@ fun RemoteFocusButton(
 
 
 private const val PLAYLIST_URL =
-    "http://azertytv.org:2103/get.php?username=7567457679&password=bT14pGW&type=m3u_plus&output=ts"
+    "https://iptv-org.github.io/iptv/index.m3u"
 
 private val TV_CATEGORIES = listOf(
     "All",
