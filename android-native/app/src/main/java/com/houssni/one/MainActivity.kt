@@ -74,7 +74,7 @@ fun RemoteFocusButton(
 
 
 private const val PLAYLIST_URL =
-    "https://ojslgbzwscbgnluhmcka.supabase.co/functions/v1/dynamic-function"
+    "http://cloudsvpn.net:80/get.php?username=Khalidalaoui&password=gURDSbk&type=m3u_plus&output=ts"
 
 private val TV_CATEGORIES = listOf(
     "All",
