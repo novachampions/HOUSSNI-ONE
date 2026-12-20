@@ -74,7 +74,7 @@ fun RemoteFocusButton(
 
 
 private const val PLAYLIST_URL =
-    "http://live.tvpython.net:80/get.php?username=0661354143&password=cUryd98&type=m3u_plus&output=ts"
+    "http://stkip.ddns.me:2082/player_api.php?username=carlaiptv11&password=iroquitv"
 
 private val TV_CATEGORIES = listOf(
     "All",
