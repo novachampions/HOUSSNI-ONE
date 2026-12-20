@@ -536,87 +536,122 @@ fun LiveTvScreen(
     var reload by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf("All") }
 
-    LaunchedEffect(reload) {
-        loading = true
-        error = ""
+    
+LaunchedEffect(reload) {
+    loading = true
+    error = ""
 
-        try {
-            channels = withContext(Dispatchers.IO) {
-                val connection =
-                    URL(PLAYLIST_URL).openConnection() as HttpURLConnection
+    try {
+        channels = withContext(Dispatchers.IO) {
+            val connection =
+                URL(PLAYLIST_URL).openConnection() as HttpURLConnection
 
-                try {
-                    connection.connectTimeout = 20000
-                    connection.readTimeout = 30000
-                    connection.requestMethod = "GET"
-                    connection.setRequestProperty(
-                        "User-Agent",
-                        "HOUSSNI-ONE/1.0"
-                    )
+            try {
+                connection.connectTimeout = 20000
+                connection.readTimeout = 30000
+                connection.requestMethod = "GET"
+                connection.instanceFollowRedirects = true
+                connection.setRequestProperty(
+                    "User-Agent",
+                    "HOUSSNI-ONE/1.0"
+                )
+                connection.setRequestProperty(
+                    "Accept",
+                    "application/x-mpegURL, audio/x-mpegurl, */*"
+                )
 
-                    connection.inputStream.bufferedReader().use { reader ->
-                        val result = mutableListOf<TvChannel>()
+                val status = connection.responseCode
+                val contentType = connection.contentType ?: "Unknown"
 
-                        var name = ""
-                        var logo = ""
-                        var group = ""
-
-                        reader.forEachLine { raw ->
-                            val line = raw.trim()
-
-                            if (line.startsWith("#EXTINF", true)) {
-                                name = line.substringAfterLast(",").trim()
-
-                                logo = Regex("tvg-logo=\"([^\"]*)\"")
-                                    .find(line)
-                                    ?.groupValues
-                                    ?.get(1)
-                                    .orEmpty()
-
-                                group = Regex("group-title=\"([^\"]*)\"")
-                                    .find(line)
-                                    ?.groupValues
-                                    ?.get(1)
-                                    .orEmpty()
-
-                            } else if (
-                                line.isNotEmpty() &&
-                                !line.startsWith("#") &&
-                                name.isNotEmpty()
-                            ) {
-                                if (result.size < 500) {
-                                    result.add(
-                                        TvChannel(
-                                            name = name,
-                                            url = line,
-                                            logo = logo,
-                                            group = group
-                                        )
-                                    )
-                                }
-
-                                name = ""
-                                logo = ""
-                                group = ""
-                            }
-                        }
-
-                        result
-                    }
-                } finally {
-                    connection.disconnect()
+                val stream = if (status in 200..299) {
+                    connection.inputStream
+                } else {
+                    connection.errorStream
                 }
-            }
 
-            if (channels.isEmpty()) {
-                error = "No channels found in playlist."
+                val body = stream?.bufferedReader(Charsets.UTF_8)?.use {
+                    it.readText()
+                }.orEmpty()
+
+                if (status !in 200..299) {
+                    throw Exception("HTTP $status - $contentType")
+                }
+
+                val text = body.removePrefix("\uFEFF").trimStart()
+
+                if (!text.startsWith("#EXTM3U", ignoreCase = true)) {
+                    val preview = text.lineSequence()
+                        .firstOrNull()
+                        ?.take(100)
+                        ?.replace(Regex("https?://\\S+"), "[URL]")
+                        .orEmpty()
+
+                    throw Exception(
+                        "Invalid playlist. Type: $contentType. Response: $preview"
+                    )
+                }
+
+                val result = mutableListOf<TvChannel>()
+
+                var name = ""
+                var logo = ""
+                var group = ""
+
+                text.lineSequence().forEach { raw ->
+                    val line = raw.trim()
+
+                    if (line.startsWith("#EXTINF", true)) {
+                        name = line.substringAfterLast(",").trim()
+
+                        logo = Regex("""tvg-logo="([^"]*)"""")
+                            .find(line)
+                            ?.groupValues
+                            ?.get(1)
+                            .orEmpty()
+
+                        group = Regex("""group-title="([^"]*)"""")
+                            .find(line)
+                            ?.groupValues
+                            ?.get(1)
+                            .orEmpty()
+
+                    } else if (
+                        line.isNotEmpty() &&
+                        !line.startsWith("#") &&
+                        name.isNotEmpty()
+                    ) {
+                        result.add(
+                            TvChannel(
+                                name = name,
+                                url = line,
+                                logo = logo,
+                                group = group
+                            )
+                        )
+
+                        name = ""
+                        logo = ""
+                        group = ""
+                    }
+                }
+
+                result
+            } finally {
+                connection.disconnect()
             }
-        } catch (e: Exception) {
-            error = "Could not load channels. Check your internet connection."
         }
 
-        loading = false
+        if (channels.isEmpty()) {
+            error = "Playlist loaded, but no channels were found."
+        }
+
+    } catch (e: Exception) {
+        error = e.message ?: "Unknown connection error"
     }
+
+    loading = false
+                                      }
+                                      
 
     val categoryCounts = TV_CATEGORIES.associateWith { category ->
         if (category == "All") {
