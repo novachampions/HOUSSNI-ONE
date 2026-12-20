@@ -34,6 +34,9 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
@@ -73,59 +76,126 @@ fun RemoteFocusButton(
 }
 
 
-private const val PLAYLIST_URL =
-    "http://stkip.ddns.me:2082/player_api.php?username=carlaiptv11&password=iroquitv"
+// Public playlists: open/free sources. No fixed channel limit is applied.
+private val PLAYLIST_SOURCES = listOf(
+    "https://iptv-org.github.io/iptv/index.m3u" to false,
+    "https://de1.api.radio-browser.info/m3u/stations" to true,
+    "https://raw.githubusercontent.com/AlonDrilich/radio-playlists/main/countries/ma.m3u" to true
+)
 
 private val TV_CATEGORIES = listOf(
-    "All",
-    "Sports",
-    "Movies",
-    "News",
-    "Kids",
-    "Music",
-    "Documentary",
-    "Other"
+    "All", "TV", "Radio", "Sports", "Movies", "News", "Kids",
+    "Music", "Documentary", "Entertainment", "Religious", "Education",
+    "Arabic", "French", "Morocco", "France", "Algeria", "Tunisia",
+    "Egypt", "Saudi Arabia", "UAE", "USA", "UK", "Spain", "Germany", "Italy", "Canada", "Brazil", "India", "Japan", "Turkey"
 )
 
 data class TvChannel(
     val name: String,
     val url: String,
     val logo: String = "",
-    val group: String = ""
+    val group: String = "",
+    val country: String = "",
+    val language: String = "",
+    val isRadio: Boolean = false
 )
+
+private fun attr(line: String, key: String): String =
+    Regex("""(?i)(?:^|\s)$key="([^"]*)"""")
+        .find(line)?.groupValues?.getOrNull(1).orEmpty()
+
+private fun parseM3u(text: String, sourceIsRadio: Boolean): List<TvChannel> {
+    val clean = text.removePrefix("\uFEFF").trimStart()
+    if (!clean.startsWith("#EXTM3U", ignoreCase = true)) return emptyList()
+
+    val result = mutableListOf<TvChannel>()
+    var name = ""
+    var logo = ""
+    var group = ""
+    var country = ""
+    var language = ""
+    var radio = sourceIsRadio
+
+    clean.lineSequence().forEach { raw ->
+        val line = raw.trim()
+        if (line.startsWith("#EXTINF", ignoreCase = true)) {
+            name = line.substringAfterLast(',').trim()
+            logo = attr(line, "tvg-logo")
+            group = attr(line, "group-title")
+            country = attr(line, "tvg-country")
+            language = attr(line, "tvg-language")
+            val meta = "$group $name".lowercase()
+            radio = sourceIsRadio || listOf("radio", "fm", "am", "audio").any { meta.contains(it) }
+        } else if (line.isNotEmpty() && !line.startsWith("#") && name.isNotBlank()) {
+            result.add(TvChannel(name, line, logo, group, country, language, radio))
+            name = ""; logo = ""; group = ""; country = ""; language = ""
+            radio = sourceIsRadio
+        }
+    }
+    return result
+}
+
+private fun fetchPlaylist(url: String, isRadio: Boolean): List<TvChannel> {
+    val connection = URL(url).openConnection() as HttpURLConnection
+    try {
+        connection.connectTimeout = 25000
+        connection.readTimeout = 60000
+        connection.requestMethod = "GET"
+        connection.instanceFollowRedirects = true
+        connection.setRequestProperty("User-Agent", "HOUSSNI-ONE/1.0")
+        connection.setRequestProperty("Accept", "application/x-mpegURL, audio/x-mpegurl, */*")
+        val status = connection.responseCode
+        if (status !in 200..299) throw Exception("HTTP $status")
+        val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        return parseM3u(body, isRadio)
+    } finally {
+        connection.disconnect()
+    }
+}
 
 private fun getChannelCategory(channel: TvChannel): String {
     val text = "${channel.group} ${channel.name}".lowercase()
-
     return when {
-        listOf(
-            "sport", "football", "soccer", "basketball",
-            "tennis", "cricket", "racing", "formula"
-        ).any { text.contains(it) } -> "Sports"
+        channel.isRadio -> "Radio"
+        listOf("sport", "football", "soccer", "basketball", "tennis", "cricket", "racing", "formula").any { text.contains(it) } -> "Sports"
+        listOf("movie", "movies", "cinema", "film", "films").any { text.contains(it) } -> "Movies"
+        listOf("news", "newschannel", "breaking").any { text.contains(it) } -> "News"
+        listOf("kids", "kid", "children", "cartoon", "animation", "junior").any { text.contains(it) } -> "Kids"
+        listOf("music", "hits", "songs").any { text.contains(it) } -> "Music"
+        listOf("documentary", "documentaries", "history", "discovery", "nature").any { text.contains(it) } -> "Documentary"
+        else -> "TV"
+    }
+}
 
-        listOf(
-            "movie", "movies", "cinema", "film", "films"
-        ).any { text.contains(it) } -> "Movies"
-
-        listOf(
-            "news", "newschannel", "breaking"
-        ).any { text.contains(it) } -> "News"
-
-        listOf(
-            "kids", "kid", "children", "cartoon",
-            "animation", "junior"
-        ).any { text.contains(it) } -> "Kids"
-
-        listOf(
-            "music", "radio", "hits", "songs"
-        ).any { text.contains(it) } -> "Music"
-
-        listOf(
-            "documentary", "documentaries", "history",
-            "discovery", "nature"
-        ).any { text.contains(it) } -> "Documentary"
-
-        else -> "Other"
+private fun matchesCategory(channel: TvChannel, category: String): Boolean {
+    val meta = "${channel.name} ${channel.group} ${channel.country} ${channel.language}".lowercase()
+    return when (category) {
+        "All" -> true
+        "TV" -> !channel.isRadio
+        "Radio" -> channel.isRadio
+        "Entertainment" -> listOf("entertain", "series", "show", "variety").any { meta.contains(it) }
+        "Religious" -> listOf("relig", "islam", "quran", "church", "christian").any { meta.contains(it) }
+        "Education" -> listOf("educat", "learn", "school", "university").any { meta.contains(it) }
+        "Arabic" -> channel.language.contains("arab", true) || meta.contains("arab")
+        "French" -> channel.language.contains("french", true) || channel.language.contains("fra", true) || meta.contains("france") || meta.contains("french")
+        "Morocco" -> channel.country.contains("morocco", true) || channel.country.equals("MA", true) || meta.contains("morocco") || meta.contains("maroc")
+        "France" -> channel.country.contains("france", true) || channel.country.equals("FR", true) || meta.contains("france")
+        "Algeria" -> channel.country.contains("algeria", true) || channel.country.equals("DZ", true) || meta.contains("algeria") || meta.contains("algerie")
+        "Tunisia" -> channel.country.contains("tunisia", true) || channel.country.equals("TN", true) || meta.contains("tunisia") || meta.contains("tunisie")
+        "Egypt" -> channel.country.contains("egypt", true) || channel.country.equals("EG", true) || meta.contains("egypt") || meta.contains("masr")
+        "USA" -> channel.country.equals("US", true) || channel.country.contains("united states", true)
+        "UK" -> channel.country.equals("GB", true) || channel.country.contains("united kingdom", true)
+        "Spain" -> channel.country.equals("ES", true) || channel.country.contains("spain", true)
+        "Saudi Arabia" -> channel.country.equals("SA", true) || meta.contains("saudi")
+        "UAE" -> channel.country.equals("AE", true) || meta.contains("emirates") || meta.contains("uae")
+        "Germany" -> channel.country.equals("DE", true) || meta.contains("germany")
+        "Italy" -> channel.country.equals("IT", true) || meta.contains("italy")
+        "Canada" -> channel.country.equals("CA", true) || meta.contains("canada")
+        "Brazil" -> channel.country.equals("BR", true) || meta.contains("brazil")
+        "India" -> channel.country.equals("IN", true) || meta.contains("india")
+        "Japan" -> channel.country.equals("JP", true) || meta.contains("japan")
+        "Turkey" -> channel.country.equals("TR", true) || meta.contains("turkey") || meta.contains("turkiye")
+        else -> getChannelCategory(channel) == category
     }
 }
 
@@ -537,142 +607,44 @@ fun LiveTvScreen(
     var selectedCategory by remember { mutableStateOf("All") }
 
     
-LaunchedEffect(reload) {
-    loading = true
-    error = ""
-
-    try {
-        channels = withContext(Dispatchers.IO) {
-            val connection =
-                URL(PLAYLIST_URL).openConnection() as HttpURLConnection
-
-            try {
-                connection.connectTimeout = 20000
-                connection.readTimeout = 30000
-                connection.requestMethod = "GET"
-                connection.instanceFollowRedirects = true
-                connection.setRequestProperty(
-                    "User-Agent",
-                    "HOUSSNI-ONE/1.0"
-                )
-                connection.setRequestProperty(
-                    "Accept",
-                    "application/x-mpegURL, audio/x-mpegurl, */*"
-                )
-
-                val status = connection.responseCode
-                val contentType = connection.contentType ?: "Unknown"
-
-                val stream = if (status in 200..299) {
-                    connection.inputStream
-                } else {
-                    connection.errorStream
+    LaunchedEffect(reload) {
+        loading = true
+        error = ""
+        channels = emptyList()
+        try {
+            val sourceResults = withContext(Dispatchers.IO) {
+                coroutineScope {
+                    PLAYLIST_SOURCES.map { (sourceUrl, isRadio) ->
+                        async { runCatching { fetchPlaylist(sourceUrl, isRadio) } }
+                    }.awaitAll()
                 }
-
-                val body = stream?.bufferedReader(Charsets.UTF_8)?.use {
-                    it.readText()
-                }.orEmpty()
-
-                if (status !in 200..299) {
-                    throw Exception("HTTP $status - $contentType")
-                }
-
-                val text = body.removePrefix("\uFEFF").trimStart()
-
-                if (!text.startsWith("#EXTM3U", ignoreCase = true)) {
-                    val preview = text.lineSequence()
-                        .firstOrNull()
-                        ?.take(100)
-                        ?.replace(Regex("https?://\\S+"), "[URL]")
-                        .orEmpty()
-
-                    throw Exception(
-                        "Invalid playlist. Type: $contentType. Response: $preview"
-                    )
-                }
-
-                val result = mutableListOf<TvChannel>()
-
-                var name = ""
-                var logo = ""
-                var group = ""
-
-                text.lineSequence().forEach { raw ->
-                    val line = raw.trim()
-
-                    if (line.startsWith("#EXTINF", true)) {
-                        name = line.substringAfterLast(",").trim()
-
-                        logo = Regex("""tvg-logo="([^"]*)"""")
-                            .find(line)
-                            ?.groupValues
-                            ?.get(1)
-                            .orEmpty()
-
-                        group = Regex("""group-title="([^"]*)"""")
-                            .find(line)
-                            ?.groupValues
-                            ?.get(1)
-                            .orEmpty()
-
-                    } else if (
-                        line.isNotEmpty() &&
-                        !line.startsWith("#") &&
-                        name.isNotEmpty()
-                    ) {
-                        result.add(
-                            TvChannel(
-                                name = name,
-                                url = line,
-                                logo = logo,
-                                group = group
-                            )
-                        )
-
-                        name = ""
-                        logo = ""
-                        group = ""
-                    }
-                }
-
-                result
-            } finally {
-                connection.disconnect()
             }
+            val loaded = sourceResults.flatMap { it.getOrElse { emptyList() } }
+            // No take()/500 cap: keep all parsed entries and remove duplicate streams.
+            channels = loaded.distinctBy { it.url.substringBefore('|').trim() }
+            if (channels.isEmpty()) error = "No channels loaded. Check your internet connection or playlist sources."
+        } catch (e: Exception) {
+            error = e.message ?: "Unable to load playlists"
         }
-
-        if (channels.isEmpty()) {
-            error = "Playlist loaded, but no channels were found."
-        }
-
-    } catch (e: Exception) {
-        error = e.message ?: "Unknown connection error"
+        loading = false
     }
-
-    loading = false
-                                      }
-                                      
 
     val categoryCounts = TV_CATEGORIES.associateWith { category ->
         if (category == "All") {
             channels.size
         } else {
-            channels.count {
-                getChannelCategory(it) == category
-            }
+            channels.count { matchesCategory(it, category) }
         }
     }
 
     val filtered = channels.filter { channel ->
-        val matchesCategory =
-            selectedCategory == "All" ||
-                getChannelCategory(channel) == selectedCategory
+        val matchesSelectedCategory = matchesCategory(channel, selectedCategory)
 
         val matchesSearch =
             channel.name.contains(search, ignoreCase = true) ||
                 channel.group.contains(search, ignoreCase = true)
 
-        matchesCategory && matchesSearch
+        matchesSelectedCategory && matchesSearch
     }
 
     LazyColumn(
@@ -695,7 +667,7 @@ LaunchedEffect(reload) {
                     )
 
                     Text(
-                        "${channels.size} channels loaded",
+                        "${channels.size} channels and radio stations loaded",
                         color = Muted,
                         fontSize = 12.sp
                     )
@@ -787,7 +759,7 @@ LaunchedEffect(reload) {
 
                     Spacer(Modifier.height(12.dp))
 
-                    Text("Loading channels...", color = White)
+                    Text("Loading TV channels and radio stations...", color = White)
                 }
             }
         } else if (error.isNotEmpty()) {
@@ -818,10 +790,6 @@ LaunchedEffect(reload) {
                 key = { it.url }
             ) { item ->
 
-                var focused by remember(item.url) {
-                    mutableStateOf(false)
-                }
-
                   RemoteFocusButton(
     onClick = { onChannel(item) },
     modifier = Modifier.fillMaxWidth()
@@ -847,9 +815,12 @@ LaunchedEffect(reload) {
             )
 
             Text(
-                item.group.ifBlank {
-                    getChannelCategory(item)
-                },
+                listOfNotNull(
+                    if (item.isRadio) "RADIO" else "TV",
+                    item.group.takeIf { it.isNotBlank() },
+                    item.country.takeIf { it.isNotBlank() },
+                    item.language.takeIf { it.isNotBlank() }
+                ).joinToString(" • "),
                 color = Muted,
                 fontSize = 11.sp
             )
