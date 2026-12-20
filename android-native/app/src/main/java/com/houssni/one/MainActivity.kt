@@ -153,6 +153,12 @@ private fun fetchPlaylist(url: String, isRadio: Boolean): List<TvChannel> {
     }
 }
 
+// Keeps the playlist in memory while navigating between Live TV and Player.
+private object PlaylistMemoryCache {
+    @Volatile
+    var channels: List<TvChannel>? = null
+}
+
 private fun getChannelCategory(channel: TvChannel): String {
     val text = "${channel.group} ${channel.name}".lowercase()
     return when {
@@ -596,21 +602,29 @@ fun CategoryFilterChip(
 fun LiveTvScreen(
     onChannel: (TvChannel) -> Unit
 ) {
+    // Restore the last loaded list immediately when returning from Player.
     var channels by remember {
-        mutableStateOf<List<TvChannel>>(emptyList())
+        mutableStateOf(PlaylistMemoryCache.channels ?: emptyList())
     }
 
-    var loading by remember { mutableStateOf(true) }
+    var loading by remember { mutableStateOf(PlaylistMemoryCache.channels == null) }
     var error by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var reload by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf("All") }
 
-    
     LaunchedEffect(reload) {
-        loading = true
+        // Returning from Player must not trigger another network download.
+        if (reload == 0 && PlaylistMemoryCache.channels != null) {
+            channels = PlaylistMemoryCache.channels.orEmpty()
+            loading = false
+            return@LaunchedEffect
+        }
+
+        // Keep the old list visible while the user manually refreshes.
+        loading = channels.isEmpty()
         error = ""
-        channels = emptyList()
+
         try {
             val sourceResults = withContext(Dispatchers.IO) {
                 coroutineScope {
@@ -620,11 +634,23 @@ fun LiveTvScreen(
                 }
             }
             val loaded = sourceResults.flatMap { it.getOrElse { emptyList() } }
-            // No take()/500 cap: keep all parsed entries and remove duplicate streams.
-            channels = loaded.distinctBy { it.url.substringBefore('|').trim() }
-            if (channels.isEmpty()) error = "No channels loaded. Check your internet connection or playlist sources."
+            // No fixed channel cap: keep all parsed entries and remove duplicate streams.
+            val unique = loaded.distinctBy { it.url.substringBefore('|').trim() }
+
+            if (unique.isNotEmpty()) {
+                channels = unique
+                PlaylistMemoryCache.channels = unique
+            } else if (channels.isEmpty()) {
+                error = "No channels loaded. Check your internet connection or playlist sources."
+            } else {
+                error = "Refresh failed. Showing the previously loaded list."
+            }
         } catch (e: Exception) {
-            error = e.message ?: "Unable to load playlists"
+            error = if (channels.isEmpty()) {
+                e.message ?: "Unable to load playlists"
+            } else {
+                "Refresh failed. Showing the previously loaded list."
+            }
         }
         loading = false
     }
